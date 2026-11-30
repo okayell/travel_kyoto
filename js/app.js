@@ -1,0 +1,779 @@
+/* ==========================================================================
+   京都冬楓五日手帖 — 共用頁面渲染與互動邏輯
+   純靜態 Vanilla JS，支援 GitHub Pages 與本地 file:// 直接開啟
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  const TRIP = window.KYOTO_TRIP;
+  if (!TRIP) return;
+
+  const CHECKLIST_STORAGE_KEY = "kyoto_2026_checklist_v1";
+
+  /* ------------------------------------------------------------------------
+     共用工具函式
+     ------------------------------------------------------------------------ */
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function mapsUrl(query) {
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+  }
+
+  function showToast(msg) {
+    let toast = document.getElementById("kyoto-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "kyoto-toast";
+      toast.className = "toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function () {
+      toast.classList.remove("show");
+    }, 2100);
+  }
+
+  function copyText(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () {
+          showToast("已複製" + (label ? "：" + label : ""));
+        },
+        function () {
+          fallbackCopy(text, label);
+        }
+      );
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("已複製" + (label ? "：" + label : ""));
+    } catch (e) {
+      showToast("複製失敗，請手動選取");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function copyBtn(text, label) {
+    return (
+      '<button type="button" class="copy-inline" data-copy="' +
+      escapeHtml(text) +
+      '" data-copy-label="' +
+      escapeHtml(label || text) +
+      '" title="點此複製">複製</button>'
+    );
+  }
+
+  /* ------------------------------------------------------------------------
+     共用頁首導覽列 & 手機底部切換列 & 頁尾
+     ------------------------------------------------------------------------ */
+  function renderHeader(activePage) {
+    const navItems = [
+      { href: "index.html", id: "index", label: "總覽", mobileIcon: "🏠", mobileLabel: "總覽" },
+      { href: "day1.html", id: "day1", num: "D1", label: "勝尾寺", mobileIcon: "D1", mobileLabel: "勝尾寺" },
+      { href: "day2.html", id: "day2", num: "D2", label: "嵐山", mobileIcon: "D2", mobileLabel: "嵐山" },
+      { href: "day3.html", id: "day3", num: "D3", label: "和服・東山", mobileIcon: "D3", mobileLabel: "和服" },
+      { href: "day4.html", id: "day4", num: "D4", label: "貴船", mobileIcon: "D4", mobileLabel: "貴船" },
+      { href: "day5.html", id: "day5", num: "D5", label: "返台", mobileIcon: "D5", mobileLabel: "返台" },
+      { href: "bookings.html", id: "bookings", label: "預約憑證", mobileIcon: "🎫", mobileLabel: "憑證" }
+    ];
+
+    const headerMount = document.getElementById("site-header");
+    if (headerMount) {
+      headerMount.className = "site-header";
+      headerMount.innerHTML =
+        '<div class="container header-inner">' +
+        '  <a href="index.html" class="brand-link" id="nav-brand">' +
+        '    <span class="brand-seal" aria-hidden="true">京</span>' +
+        '    <span class="brand-text">' +
+        '      <span class="brand-title">' + escapeHtml(TRIP.meta.title) + "</span>" +
+        '      <span class="brand-sub">2026.12.03 – 12.07</span>' +
+        "    </span>" +
+        "  </a>" +
+        '  <nav class="desktop-nav" aria-label="主要導覽">' +
+        navItems
+          .map(function (item) {
+            const cls = item.id === activePage ? "nav-item active" : "nav-item";
+            const numHtml = item.num
+              ? '<span class="nav-day-num">' + item.num + "</span>"
+              : "";
+            return (
+              '<a href="' + item.href + '" class="' + cls + '" id="nav-' + item.id + '">' +
+              numHtml +
+              "<span>" + escapeHtml(item.label) + "</span>" +
+              "</a>"
+            );
+          })
+          .join("") +
+        "  </nav>" +
+        "</div>";
+    }
+
+    const mobileNavMount = document.getElementById("mobile-bottom-nav");
+    if (mobileNavMount) {
+      mobileNavMount.className = "mobile-bottom-nav";
+      mobileNavMount.setAttribute("aria-label", "手機快速切換");
+      mobileNavMount.innerHTML = navItems
+        .map(function (item) {
+          const cls = item.id === activePage ? "m-nav-link active" : "m-nav-link";
+          return (
+            '<a href="' + item.href + '" class="' + cls + '" id="mnav-' + item.id + '">' +
+            '  <span class="m-icon">' + item.mobileIcon + "</span>" +
+            "  <span>" + escapeHtml(item.mobileLabel) + "</span>" +
+            "</a>"
+          );
+        })
+        .join("");
+    }
+
+    const footerMount = document.getElementById("site-footer");
+    if (footerMount) {
+      footerMount.className = "site-footer";
+      footerMount.innerHTML =
+        '<div class="container">' +
+        "  <p><strong>" + escapeHtml(TRIP.meta.title) + "</strong> · " + escapeHtml(TRIP.meta.version) + "</p>" +
+        "  <p>行程與預約資料集中於 <code>js/data.js</code>，隨時可依最新飯店、餐廳與票券微調更新。</p>" +
+        "</div>";
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     共用元件：預約卡片（航班 / 機場接送 / 和服）
+     ------------------------------------------------------------------------ */
+  function renderFlightCard() {
+    const f = TRIP.bookings.flights;
+    function legHtml(leg) {
+      return (
+        '<div class="flight-leg">' +
+        '  <div class="flight-leg-top">' +
+        '    <span class="flight-code">' + escapeHtml(leg.flightNo) + " · " + escapeHtml(leg.cabin) + "</span>" +
+        '    <span>' + escapeHtml(leg.date) + (leg.updated ? ' <span class="tag tag--momiji">已更新</span>' : "") + "</span>" +
+        "  </div>" +
+        '  <div class="flight-endpoints">' +
+        "    <div>" +
+        '      <div class="airport-code">' + escapeHtml(leg.depCode) + "</div>" +
+        '      <div class="airport-time">' + escapeHtml(leg.depTime) + "</div>" +
+        '      <div class="airport-term">' + escapeHtml(leg.depCity) + "</div>" +
+        "    </div>" +
+        '    <div class="flight-mid">' +
+        "      <div>" + escapeHtml(leg.duration) + "</div>" +
+        '      <div class="flight-line"></div>' +
+        "      <div>直飛</div>" +
+        "    </div>" +
+        '    <div class="airport-block--right">' +
+        '      <div class="airport-code">' + escapeHtml(leg.arrCode) + "</div>" +
+        '      <div class="airport-time">' + escapeHtml(leg.arrTime) + "</div>" +
+        '      <div class="airport-term">' + escapeHtml(leg.arrCity) + "</div>" +
+        "    </div>" +
+        "  </div>" +
+        "</div>"
+      );
+    }
+
+    return (
+      '<article class="voucher-card" id="card-flights">' +
+      '  <div class="voucher-head">' +
+      '    <div class="voucher-head-left">' +
+      '      <span class="voucher-icon">✈️</span>' +
+      "      <div>" +
+      '        <div class="voucher-type">FLIGHT RESERVATION</div>' +
+      '        <div class="voucher-title">' + escapeHtml(f.airline) + "</div>" +
+      "      </div>" +
+      "    </div>" +
+      '    <span class="tag tag--indigo">去回程</span>' +
+      "  </div>" +
+      '  <div class="voucher-body">' +
+      legHtml(f.outbound) +
+      legHtml(f.inbound) +
+      "  </div>" +
+      '  <div class="voucher-foot">' +
+      "    <span>出發前 48 小時可先線上報到選位</span>" +
+      '    <a href="day1.html#d1-kix">Day 1 抵達攻略 →</a>' +
+      "  </div>" +
+      "</article>"
+    );
+  }
+
+  function renderTransferCard() {
+    const t = TRIP.bookings.transfer;
+    return (
+      '<article class="voucher-card" id="card-transfer">' +
+      '  <div class="voucher-head">' +
+      '    <div class="voucher-head-left">' +
+      '      <span class="voucher-icon">🚕</span>' +
+      "      <div>" +
+      '        <div class="voucher-type">AIRPORT TRANSFER</div>' +
+      '        <div class="voucher-title">' + escapeHtml(t.title) + "</div>" +
+      "      </div>" +
+      "    </div>" +
+      '    <span class="tag tag--gold">' + escapeHtml(t.price) + "</span>" +
+      "  </div>" +
+      '  <div class="voucher-body">' +
+      '    <div class="kv-list">' +
+      '      <div class="kv-row"><span class="kv-label">訂單號碼</span><span class="kv-value"><span class="mono-code">' + escapeHtml(t.id) + "</span>" + copyBtn(t.id, "送機訂單號") + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">上車時間</span><span class="kv-value"><strong>' + escapeHtml(t.date) + " " + escapeHtml(t.pickupTime) + "</strong></span></div>" +
+      '      <div class="kv-row"><span class="kv-label">上車地點</span><span class="kv-value">' + escapeHtml(t.pickupAddress) + copyBtn(t.pickupAddress, "上車地址") + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">送達終點</span><span class="kv-value">' + escapeHtml(t.dropoff) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">車型配置</span><span class="kv-value">' + escapeHtml(t.vehicle) + " · " + escapeHtml(t.passengers) + " · " + escapeHtml(t.luggage) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">附加服務</span><span class="kv-value"><span class="tag tag--moss">' + escapeHtml(t.extras) + "</span></span></div>" +
+      '      <div class="kv-row"><span class="kv-label">聯絡人</span><span class="kv-value">' + escapeHtml(t.contactName) + " · " + escapeHtml(t.contactPhone) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">Email</span><span class="kv-value mono-code" style="font-size:12.5px">' + escapeHtml(t.contactEmail) + "</span></div>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="voucher-foot">' +
+      "    <span>⚠️ 訂單登記航班 08:10，新時刻為 <strong>08:05</strong>（04:30 出發充裕）</span>" +
+      "  </div>" +
+      "</article>"
+    );
+  }
+
+  function renderKimonoCard() {
+    const k = TRIP.bookings.kimono;
+    return (
+      '<article class="voucher-card" id="card-kimono">' +
+      '  <div class="voucher-head">' +
+      '    <div class="voucher-head-left">' +
+      '      <span class="voucher-icon">👘</span>' +
+      "      <div>" +
+      '        <div class="voucher-type">KIMONO RENTAL · DAY 3</div>' +
+      '        <div class="voucher-title">' + escapeHtml(k.storeName) + "</div>" +
+      "      </div>" +
+      "    </div>" +
+      '    <span class="tag tag--momiji">現場付款</span>' +
+      "  </div>" +
+      '  <div class="voucher-body">' +
+      '    <div class="kv-list">' +
+      '      <div class="kv-row"><span class="kv-label">預訂 ID</span><span class="kv-value"><span class="mono-code">' + escapeHtml(k.id) + "</span>" + copyBtn(k.id, "和服預訂 ID") + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">預約時間</span><span class="kv-value"><strong>' + escapeHtml(k.date) + " " + escapeHtml(k.time) + "</strong></span></div>" +
+      '      <div class="kv-row"><span class="kv-label">確認店鋪</span><span class="kv-value"><strong>烏丸店</strong>（勿跑錯至清水店）</span></div>' +
+      '      <div class="kv-row"><span class="kv-label">人數方案</span><span class="kv-value">' + escapeHtml(k.people) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">預約服務</span><span class="kv-value">' + escapeHtml(k.services) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">費用付款</span><span class="kv-value">' + escapeHtml(k.deposit) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">預訂人</span><span class="kv-value">' + escapeHtml(k.contactName) + " · " + escapeHtml(k.contactPhone) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">取消規定</span><span class="kv-value" style="font-size:12.5px">' + escapeHtml(k.cancelPolicy) + "</span></div>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="voucher-foot">' +
+      '    <a href="' + mapsUrl(k.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟 Google Maps（烏丸店）</a>' +
+      '    <a href="day3.html#d3-kimono">Day 3 和服攻略 →</a>' +
+      "  </div>" +
+      "</article>"
+    );
+  }
+
+  /* ------------------------------------------------------------------------
+     頁面 1：首頁總覽 (index.html)
+     ------------------------------------------------------------------------ */
+  function renderIndexPage() {
+    const mount = document.getElementById("page-content");
+    if (!mount) return;
+
+    const coverImg = "images/hero-cover.jpg";
+
+    const heroHtml =
+      '<section class="hero-card" aria-label="旅程主視覺">' +
+      '  <div class="hero-media">' +
+      '    <img src="' + coverImg + '" alt="京都晚秋紅葉與町家水彩插畫" />' +
+      '    <div class="hero-media-scrim">' +
+      '      <div class="hero-kicker">KYOTO AUTUMN · WINTER TRAVEL NOTEBOOK</div>' +
+      '      <h1 class="hero-title">' + escapeHtml(TRIP.meta.title) + "</h1>" +
+      '      <p class="hero-subtitle">' + escapeHtml(TRIP.meta.subtitle) + "</p>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="hero-meta-strip">' +
+      '    <div class="hero-meta-cell"><div class="hero-meta-label">旅行日期</div><div class="hero-meta-value">' + escapeHtml(TRIP.meta.dateRange) + "</div></div>" +
+      '    <div class="hero-meta-cell"><div class="hero-meta-label">同行人數</div><div class="hero-meta-value">' + escapeHtml(TRIP.meta.party) + "</div></div>" +
+      '    <div class="hero-meta-cell"><div class="hero-meta-label">季節氣候</div><div class="hero-meta-value">' + escapeHtml(TRIP.meta.season) + "</div></div>" +
+      '    <div class="hero-meta-cell"><div class="hero-meta-label">住宿據點</div><div class="hero-meta-value">' + escapeHtml(TRIP.meta.hotelPlaceholder) + "</div></div>" +
+      "  </div>" +
+      "</section>";
+
+    const daysHtml =
+      '<section class="section-block" aria-labelledby="sec-days">' +
+      '  <div class="section-head">' +
+      "    <div>" +
+      '      <div class="section-kicker">FIVE-DAY ITINERARY</div>' +
+      '      <h2 class="section-title" id="sec-days">每日獨立行程頁（點擊進入詳解）</h2>' +
+      "    </div>" +
+      '    <div class="section-actions">' +
+      '      <a href="day1.html" class="btn btn-primary btn-sm">從 Day 1 開始看 →</a>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="days-grid">' +
+      TRIP.days
+        .map(function (d) {
+          return (
+            '<a href="' + d.page + '" class="day-card" id="overview-day-' + d.dayNum + '">' +
+            '  <div class="day-card-img">' +
+            '    <img src="' + d.heroImage + '" alt="Day ' + d.dayNum + " " + escapeHtml(d.title) + '" />' +
+            '    <span class="day-badge">DAY ' + d.dayNum + "</span>" +
+            "  </div>" +
+            '  <div class="day-card-body">' +
+            '    <div class="day-card-date">' + escapeHtml(d.date) + "</div>" +
+            '    <h3 class="day-card-title">' + escapeHtml(d.title) + "</h3>" +
+            '    <p class="day-card-route">' + escapeHtml(d.routeSummary) + "</p>" +
+            '    <div class="day-card-tags">' +
+            d.tags
+              .map(function (t) {
+                return '<span class="tag">' + escapeHtml(t) + "</span>";
+              })
+              .join("") +
+            "    </div>" +
+            "  </div>" +
+            "</a>"
+          );
+        })
+        .join("") +
+      "  </div>" +
+      "</section>";
+
+    const bookingsHtml =
+      '<section class="section-block" aria-labelledby="sec-bookings">' +
+      '  <div class="section-head">' +
+      "    <div>" +
+      '      <div class="section-kicker">CONFIRMED RESERVATIONS</div>' +
+      '      <h2 class="section-title" id="sec-bookings">已預約項目總覽</h2>' +
+      "    </div>" +
+      '    <div class="section-actions">' +
+      '      <a href="bookings.html" class="btn btn-sm">前往完整預約憑證＆日文提示卡 →</a>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="bookings-grid">' +
+      renderFlightCard() +
+      renderTransferCard() +
+      renderKimonoCard() +
+      "  </div>" +
+      "</section>";
+
+    const seasonHtml =
+      '<section class="section-block" aria-labelledby="sec-season">' +
+      '  <div class="section-head">' +
+      "    <div>" +
+      '      <div class="section-kicker">EARLY DECEMBER IN KYOTO</div>' +
+      '      <h2 class="section-title" id="sec-season">12 月初京都關鍵攻略（3 大 1 小必看）</h2>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="info-grid">' +
+      '    <div class="info-card"><h3>🍁 紅葉尾聲與「敷紅葉」</h3><p>12/3–12/7 正值京都晚秋紅葉尾聲：常寂光寺、永觀堂、下鴨神社常有最美的「紅楓落葉地毯（敷紅葉）」，人潮比 11 月下旬少許多，拍照更悠閒。</p></div>' +
+      '    <div class="info-card"><h3>🌅 天黑早・冬季提早閉門</h3><p>12 月初京都約 <strong>16:45 日落</strong>，且許多寺廟進入冬季營業時間（銀閣寺、南禪寺三門等 <strong>16:30 關門</strong>），務必把握白天黃金光線。</p></div>' +
+      '    <div class="info-card"><h3>🚕 4 人善用計程車超划算</h3><p>3 大 1 小剛好坐滿一輛日本計程車！尤其 <strong>Day 3 穿和服</strong>從四条烏丸去南禪寺、或 <strong>Day 2</strong> 從常寂光寺回 JR 嵐山站，搭計程車免擠公車又保體力。</p></div>' +
+      '    <div class="info-card"><h3>🧥 溫差大・山區與河面最冷</h3><p>市區白天約 10–13°C，清晨與晚間降至 4–6°C；<strong>保津川船上（D2）與貴船（D4）</strong>體感最冷，採用洋蔥式穿搭＋防風外套＋暖暖包最穩。</p></div>' +
+      "  </div>" +
+      "</section>";
+
+    const checklistHtml =
+      '<section class="section-block" aria-labelledby="sec-checklist">' +
+      '  <div class="section-head">' +
+      "    <div>" +
+      '      <div class="section-kicker">INTERACTIVE CHECKLIST</div>' +
+      '      <h2 class="section-title" id="sec-checklist">行前待辦與打包清單（自動記憶勾選）</h2>' +
+      "    </div>" +
+      '    <div class="section-actions">' +
+      '      <span class="check-progress" id="checklist-progress"></span>' +
+      '      <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-checklist">重設勾選</button>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="checklist-grid" id="checklist-grid">' +
+      TRIP.checklists
+        .map(function (grp) {
+          return (
+            '<div class="checklist-box">' +
+            "  <h3>" + grp.icon + " " + escapeHtml(grp.group) + "</h3>" +
+            grp.items
+              .map(function (item) {
+                return (
+                  '<label class="check-item" data-check-wrap="' + escapeHtml(item.id) + '">' +
+                  '  <input type="checkbox" data-check-id="' + escapeHtml(item.id) + '" />' +
+                  "  <span>" + escapeHtml(item.text) + "</span>" +
+                  "</label>"
+                );
+              })
+              .join("") +
+            "</div>"
+          );
+        })
+        .join("") +
+      "  </div>" +
+      "</section>";
+
+    mount.innerHTML = heroHtml + daysHtml + bookingsHtml + seasonHtml + checklistHtml;
+    initChecklist();
+  }
+
+  function initChecklist() {
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY) || "{}");
+    } catch (e) {
+      saved = {};
+    }
+
+    const checkboxes = document.querySelectorAll("input[data-check-id]");
+    function updateProgress() {
+      let done = 0;
+      checkboxes.forEach(function (cb) {
+        const wrap = cb.closest(".check-item");
+        if (cb.checked) {
+          done += 1;
+          if (wrap) wrap.classList.add("checked");
+        } else {
+          if (wrap) wrap.classList.remove("checked");
+        }
+      });
+      const el = document.getElementById("checklist-progress");
+      if (el) el.textContent = "已完成 " + done + " / " + checkboxes.length;
+    }
+
+    checkboxes.forEach(function (cb) {
+      const id = cb.getAttribute("data-check-id");
+      cb.checked = Boolean(saved[id]);
+      cb.addEventListener("change", function () {
+        saved[id] = cb.checked;
+        try {
+          localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(saved));
+        } catch (e) {
+          // ignore storage quota errors
+        }
+        updateProgress();
+      });
+    });
+
+    const resetBtn = document.getElementById("btn-reset-checklist");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        saved = {};
+        try {
+          localStorage.removeItem(CHECKLIST_STORAGE_KEY);
+        } catch (e) {
+          // ignore
+        }
+        checkboxes.forEach(function (cb) {
+          cb.checked = false;
+        });
+        updateProgress();
+        showToast("已清除勾選紀錄");
+      });
+    }
+
+    updateProgress();
+  }
+
+  /* ------------------------------------------------------------------------
+     頁面 2：每日獨立行程頁 (day1.html ~ day5.html)
+     ------------------------------------------------------------------------ */
+  function renderDayPage(dayNum) {
+    const mount = document.getElementById("page-content");
+    if (!mount) return;
+
+    const idx = TRIP.days.findIndex(function (d) {
+      return d.dayNum === dayNum;
+    });
+    if (idx < 0) return;
+
+    const day = TRIP.days[idx];
+    const prevDay = idx > 0 ? TRIP.days[idx - 1] : null;
+    const nextDay = idx < TRIP.days.length - 1 ? TRIP.days[idx + 1] : null;
+
+    const heroHtml =
+      '<section class="hero-card" aria-label="當日主視覺">' +
+      '  <div class="hero-media">' +
+      '    <img src="' + day.heroImage + '" alt="Day ' + day.dayNum + " " + escapeHtml(day.title) + '" />' +
+      '    <div class="hero-media-scrim">' +
+      '      <div class="hero-kicker">DAY ' + day.dayNum + " · " + escapeHtml(day.date) + "</div>" +
+      '      <h1 class="hero-title">' + escapeHtml(day.title) + "</h1>" +
+      '      <p class="hero-subtitle">' + escapeHtml(day.subtitle) + "</p>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="hero-meta-strip">' +
+      day.meta
+        .map(function (m) {
+          return (
+            '<div class="hero-meta-cell">' +
+            '  <div class="hero-meta-label">' + escapeHtml(m.label) + "</div>" +
+            '  <div class="hero-meta-value">' + escapeHtml(m.value) + "</div>" +
+            "</div>"
+          );
+        })
+        .join("") +
+      "  </div>" +
+      "</section>";
+
+    const advisoriesHtml =
+      day.advisories && day.advisories.length
+        ? '<section class="advisory-stack" aria-label="當日重點提醒">' +
+          day.advisories
+            .map(function (a) {
+              return (
+                '<div class="advisory advisory--' + escapeHtml(a.type) + '">' +
+                '  <div class="advisory-icon" aria-hidden="true">' + a.icon + "</div>" +
+                '  <div class="advisory-body">' +
+                '    <div class="advisory-title">' + escapeHtml(a.title) + "</div>" +
+                "    <div>" + escapeHtml(a.text) + "</div>" +
+                "  </div>" +
+                "</div>"
+              );
+            })
+            .join("") +
+          "</section>"
+        : "";
+
+    const ribbonHtml =
+      '<nav class="route-ribbon" aria-label="當日快速跳轉">' +
+      day.stops
+        .map(function (s, i) {
+          const shortTitle = s.title.split("（")[0].split("：")[0];
+          return (
+            '<a href="#' + escapeHtml(s.id) + '" class="route-step-link">' +
+            '  <span class="route-step-time">' + escapeHtml(s.time) + "</span>" +
+            "  <span>" + escapeHtml(shortTitle) + "</span>" +
+            "</a>" +
+            (i < day.stops.length - 1 ? '<span class="route-arrow" aria-hidden="true">→</span>' : "")
+          );
+        })
+        .join("") +
+      "</nav>";
+
+    function renderListPane(title, icon, items, extraClass) {
+      if (!items || !items.length) return "";
+      return (
+        '<div class="detail-pane ' + (extraClass || "") + '">' +
+        '  <div class="detail-pane-title">' + icon + " " + escapeHtml(title) + "</div>" +
+        '  <ul class="detail-list">' +
+        items
+          .map(function (li) {
+            return "<li>" + li + "</li>";
+          })
+          .join("") +
+        "  </ul>" +
+        "</div>"
+      );
+    }
+
+    const stopsHtml =
+      '<section class="section-block" aria-labelledby="sec-timeline">' +
+      '  <div class="section-head">' +
+      "    <div>" +
+      '      <div class="section-kicker">DETAILED SCHEDULE & FIELD GUIDE</div>' +
+      '      <h2 class="section-title" id="sec-timeline">景點深度導覽、拍照、美食與注意事項</h2>' +
+      "    </div>" +
+      '    <div class="section-actions">' +
+      '      <button type="button" class="btn btn-sm btn-ghost active" id="btn-mode-full">完整指南</button>' +
+      '      <button type="button" class="btn btn-sm btn-ghost" id="btn-mode-compact">精簡時間軸</button>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="timeline" id="day-timeline">' +
+      day.stops
+        .map(function (s) {
+          const cardCls = s.highlight ? "spot-card spot-card--highlight" : "spot-card";
+          return (
+            '<article class="' + cardCls + '" id="' + escapeHtml(s.id) + '">' +
+            '  <div class="spot-header">' +
+            "    <div>" +
+            '      <div class="spot-time-col">' +
+            '        <span class="spot-time-pill">' + escapeHtml(s.time) + "</span>" +
+            '        <span class="spot-duration">⏱ ' + escapeHtml(s.duration) + "</span>" +
+            "      </div>" +
+            '      <h3 class="spot-title">' + escapeHtml(s.title) + "</h3>" +
+            '      <div class="spot-jp-name">' + escapeHtml(s.jpName) + "</div>" +
+            "    </div>" +
+            '    <div class="spot-header-actions">' +
+            '      <a href="' + mapsUrl(s.mapQuery) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm">📍 Google Maps</a>' +
+            "    </div>" +
+            "  </div>" +
+            '  <div class="spot-facts">' +
+            s.facts
+              .map(function (fc) {
+                return (
+                  '<span class="spot-fact-item"><strong>' +
+                  escapeHtml(fc.label) +
+                  "：</strong>" +
+                  escapeHtml(fc.value) +
+                  "</span>"
+                );
+              })
+              .join("") +
+            "  </div>" +
+            '  <div class="spot-body">' +
+            '    <p class="spot-intro">' + escapeHtml(s.intro) + "</p>" +
+            '    <div class="spot-grid">' +
+            renderListPane("要參觀什麼（必看亮點）", "🏯", s.whatToSee, "") +
+            renderListPane("要了解什麼（背景與動線）", "📖", s.whatToKnow, "") +
+            renderListPane("拍照資訊與推薦機位", "📷", s.photoTips, "detail-pane--photo") +
+            renderListPane("周邊美食與休息推薦", "🍜", s.food, "detail-pane--food") +
+            renderListPane("注意事項＆親子貼士", "💡", s.tips, "detail-pane--tips detail-pane--full") +
+            "    </div>" +
+            "  </div>" +
+            "</article>"
+          );
+        })
+        .join("") +
+      "  </div>" +
+      "</section>";
+
+    const pagerHtml =
+      '<nav class="day-pager" aria-label="切換前後一天">' +
+      (prevDay
+        ? '<a href="' + prevDay.page + '" class="pager-link" id="pager-prev">' +
+          '  <span class="pager-dir">← 上一天</span>' +
+          '  <span class="pager-title">Day ' + prevDay.dayNum + " · " + escapeHtml(prevDay.title) + "</span>" +
+          "</a>"
+        : '<a href="index.html" class="pager-link" id="pager-home">' +
+          '  <span class="pager-dir">← 返回</span>' +
+          '  <span class="pager-title">行程總覽首頁</span>' +
+          "</a>") +
+      (nextDay
+        ? '<a href="' + nextDay.page + '" class="pager-link pager-link--next" id="pager-next">' +
+          '  <span class="pager-dir">下一天 →</span>' +
+          '  <span class="pager-title">Day ' + nextDay.dayNum + " · " + escapeHtml(nextDay.title) + "</span>" +
+          "</a>"
+        : '<a href="bookings.html" class="pager-link pager-link--next" id="pager-bookings">' +
+          '  <span class="pager-dir">查看憑證 →</span>' +
+          '  <span class="pager-title">預約憑證與日文提示卡</span>' +
+          "</a>") +
+      "</nav>";
+
+    mount.innerHTML = heroHtml + advisoriesHtml + ribbonHtml + stopsHtml + pagerHtml;
+
+    // 精簡 / 完整模式切換
+    const timeline = document.getElementById("day-timeline");
+    const btnFull = document.getElementById("btn-mode-full");
+    const btnCompact = document.getElementById("btn-mode-compact");
+    if (timeline && btnFull && btnCompact) {
+      btnFull.addEventListener("click", function () {
+        timeline.classList.remove("compact-mode");
+        btnFull.classList.add("active");
+        btnCompact.classList.remove("active");
+      });
+      btnCompact.addEventListener("click", function () {
+        timeline.classList.add("compact-mode");
+        btnCompact.classList.add("active");
+        btnFull.classList.remove("active");
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     頁面 3：預約憑證集中頁 (bookings.html)
+     ------------------------------------------------------------------------ */
+  function renderBookingsPage() {
+    const mount = document.getElementById("page-content");
+    if (!mount) return;
+
+    const headerHtml =
+      '<section class="section-block">' +
+      '  <div class="section-head">' +
+      "    <div>" +
+      '      <div class="section-kicker">ALL RESERVATIONS & VOUCHERS</div>' +
+      '      <h1 class="section-title" style="font-size:28px">預約憑證、聯絡資訊與現場日文小卡</h1>' +
+      "    </div>" +
+      '    <div class="section-actions">' +
+      '      <button type="button" class="btn btn-sm" id="btn-print-bookings">🖨️ 列印 / 存成 PDF</button>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="advisory advisory--info" style="margin-bottom:22px">' +
+      '    <div class="advisory-icon">🔒</div>' +
+      '    <div class="advisory-body">' +
+      '      <div class="advisory-title">公開網頁隱私保護已套用</div>' +
+      '      <div>為兼顧旅行查詢便利與公開網頁隱私，本頁已自動遮罩林口詳細門牌、完整手機號碼與 Email，保留時間、車型、航班、訂單編號與和服店鋪資訊供現場核對使用。</div>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="bookings-grid">' +
+      renderFlightCard() +
+      renderTransferCard() +
+      renderKimonoCard() +
+      "  </div>" +
+      "</section>";
+
+    const hotelSlotHtml =
+      '<section class="section-block">' +
+      '  <div class="section-head">' +
+      "    <div>" +
+      '      <div class="section-kicker">PENDING DETAILS TO ADD LATER</div>' +
+      '      <h2 class="section-title">後續可補齊的預約欄位</h2>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="info-grid">' +
+      '    <div class="info-card"><h3>🏨 京都飯店（4 晚）</h3><p>確認後可將飯店中英文／日文名稱、地址、入住編號與 Check-in/out 時間補進 <code>js/data.js</code>，現場坐計程車一秒就能給司機看。</p></div>' +
+      '    <div class="info-card"><h3>🚂 嵯峨野小火車＆保津川遊船</h3><p>訂好 Day 2 班次後，把確切發車時間（如 09:02 / 10:02）、車廂座位與船票預約碼補進來。</p></div>' +
+      '    <div class="info-card"><h3>🚗 Day 1 機場包車／行李宅配 & Day 5 回程接機</h3><p>若預約了關西機場包車去勝尾寺，或是 12/07 桃園機場回林口的接機，也能直接加進本頁統一管理！</p></div>' +
+      "  </div>" +
+      "</section>";
+
+    const jpCardsHtml =
+      '<section class="section-block">' +
+      '  <div class="section-head">' +
+      "    <div>" +
+      '      <div class="section-kicker">SHOW-TO-STAFF JAPANESE CARDS</div>' +
+      '      <h2 class="section-title">現場出示用・日文對話小卡</h2>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="jp-card-grid">' +
+      TRIP.jpCards
+        .map(function (c) {
+          return (
+            '<div class="jp-card">' +
+            '  <div class="jp-card-label">' + escapeHtml(c.label) + "</div>" +
+            '  <div class="jp-card-text">' + escapeHtml(c.jp) + "</div>" +
+            '  <div class="jp-card-zh">' + escapeHtml(c.zh) + "</div>" +
+            "</div>"
+          );
+        })
+        .join("") +
+      "  </div>" +
+      "</section>";
+
+    mount.innerHTML = headerHtml + hotelSlotHtml + jpCardsHtml;
+
+    const printBtn = document.getElementById("btn-print-bookings");
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        window.print();
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     全域委派事件（複製按鈕）與啟動路由
+     ------------------------------------------------------------------------ */
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    e.preventDefault();
+    copyText(btn.getAttribute("data-copy"), btn.getAttribute("data-copy-label"));
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const pageType = document.body.getAttribute("data-page") || "index";
+    renderHeader(pageType);
+
+    if (pageType === "index") {
+      renderIndexPage();
+    } else if (pageType === "bookings") {
+      renderBookingsPage();
+    } else if (pageType.indexOf("day") === 0) {
+      const num = parseInt(pageType.replace("day", ""), 10);
+      if (!isNaN(num)) renderDayPage(num);
+    }
+  });
+})();
