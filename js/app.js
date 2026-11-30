@@ -215,6 +215,40 @@
     );
   }
 
+  function renderHotelCard() {
+    const h = TRIP.bookings.hotel;
+    if (!h) return "";
+    return (
+      '<article class="voucher-card" id="card-hotel">' +
+      '  <div class="voucher-head">' +
+      '    <div class="voucher-head-left">' +
+      '      <span class="voucher-icon">🏨</span>' +
+      "      <div>" +
+      '        <div class="voucher-type">HOTEL RESERVATION · 4 NIGHTS</div>' +
+      '        <div class="voucher-title">' + escapeHtml(h.name) + "</div>" +
+      "      </div>" +
+      "    </div>" +
+      '    <span class="tag tag--moss">已付款確認</span>' +
+      "  </div>" +
+      '  <div class="voucher-body">' +
+      '    <div class="kv-list">' +
+      '      <div class="kv-row"><span class="kv-label">訂單編號</span><span class="kv-value"><span class="mono-code">' + escapeHtml(h.id) + "</span>" + copyBtn(h.id, "飯店訂單編號") + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">入住日期</span><span class="kv-value"><strong>' + escapeHtml(h.dates) + "</strong></span></div>" +
+      '      <div class="kv-row"><span class="kv-label">英文店名</span><span class="kv-value">' + escapeHtml(h.nameEn) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">日文地址</span><span class="kv-value">' + escapeHtml(h.addressJp) + copyBtn(h.addressJp, "飯店日文地址") + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">客房備註</span><span class="kv-value" style="font-size:13px">' + escapeHtml(h.roomsNote) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">周邊交通</span><span class="kv-value" style="font-size:13px">' + escapeHtml(h.access) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">必享設施</span><span class="kv-value" style="font-size:13px">' + escapeHtml(h.highlights) + "</span></div>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="voucher-foot">' +
+      '    <a href="' + escapeHtml(h.officialUrl) + '" target="_blank" rel="noopener noreferrer">🌐 飯店官網 ↗</a>' +
+      '    <a href="' + mapsUrl(h.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟 Google Maps</a>' +
+      "  </div>" +
+      "</article>"
+    );
+  }
+
   function renderTransferCard() {
     const t = TRIP.bookings.transfer;
     return (
@@ -305,7 +339,7 @@
       '    <div class="hero-meta-cell"><div class="hero-meta-label">旅行日期</div><div class="hero-meta-value">' + escapeHtml(TRIP.meta.dateRange) + "</div></div>" +
       '    <div class="hero-meta-cell"><div class="hero-meta-label">同行人數</div><div class="hero-meta-value">' + escapeHtml(TRIP.meta.party) + "</div></div>" +
       '    <div class="hero-meta-cell"><div class="hero-meta-label">季節氣候</div><div class="hero-meta-value">' + escapeHtml(TRIP.meta.season) + "</div></div>" +
-      '    <div class="hero-meta-cell"><div class="hero-meta-label">住宿據點</div><div class="hero-meta-value">' + escapeHtml(TRIP.meta.hotelPlaceholder) + "</div></div>" +
+      '    <div class="hero-meta-cell"><div class="hero-meta-label">住宿據點</div><div class="hero-meta-value"><a href="' + escapeHtml(TRIP.meta.hotelUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(TRIP.meta.hotelName) + ' ↗</a> <a href="' + mapsUrl(TRIP.meta.hotelMapQuery) + '" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;margin-left:4px;font-weight:500">📍地圖</a></div></div>' +
       "  </div>" +
       "</section>";
 
@@ -361,6 +395,7 @@
       "  </div>" +
       '  <div class="bookings-grid">' +
       renderFlightCard() +
+      renderHotelCard() +
       renderTransferCard() +
       renderKimonoCard() +
       "  </div>" +
@@ -371,14 +406,14 @@
       '  <div class="section-head">' +
       "    <div>" +
       '      <div class="section-kicker">EARLY DECEMBER IN KYOTO</div>' +
-      '      <h2 class="section-title" id="sec-season">12 月初京都關鍵攻略（3 大 1 小必看）</h2>' +
+      '      <h2 class="section-title" id="sec-season">12 月初京都關鍵攻略（6 大 1 小必看）</h2>' +
       "    </div>" +
       "  </div>" +
       '  <div class="info-grid">' +
       '    <div class="info-card"><h3>🍁 紅葉尾聲與「敷紅葉」</h3><p>12/3–12/7 正值京都晚秋紅葉尾聲：常寂光寺、永觀堂、下鴨神社常有最美的「紅楓落葉地毯（敷紅葉）」，人潮比 11 月下旬少許多，拍照更悠閒。</p></div>' +
       '    <div class="info-card"><h3>🌅 天黑早・冬季提早閉門</h3><p>12 月初京都約 <strong>16:45 日落</strong>，且許多寺廟進入冬季營業時間（銀閣寺、南禪寺三門等 <strong>16:30 關門</strong>），務必把握白天黃金光線。</p></div>' +
-      '    <div class="info-card"><h3>🚕 4 人善用計程車超划算</h3><p>3 大 1 小剛好坐滿一輛日本計程車！尤其 <strong>Day 3 穿和服</strong>從四条烏丸去南禪寺、或 <strong>Day 2</strong> 從常寂光寺回 JR 嵐山站，搭計程車免擠公車又保體力。</p></div>' +
-      '    <div class="info-card"><h3>🧥 溫差大・山區與河面最冷</h3><p>市區白天約 10–13°C，清晨與晚間降至 4–6°C；<strong>保津川船上（D2）與貴船（D4）</strong>體感最冷，採用洋蔥式穿搭＋防風外套＋暖暖包最穩。</p></div>' +
+      '    <div class="info-card"><h3>🚕 6 大 1 小移動與計程車策略</h3><p>7 人同行在京都搭計程車建議<strong>分搭 2 輛</strong>（如 Day 3 穿和服去南禪寺、Day 5 去京都車站），均攤便宜又免擠公車；去貴船直接從飯店旁<strong>京阪「清水五條站」</strong>免轉車直達出町柳超順！</p></div>' +
+      '    <div class="info-card"><h3>♨️ 善用飯店大浴場＆平日 Happy Hour</h3><p>12 月保津川（D2）與貴船（D4）體感偏冷，晚上回 <strong>HOTEL AMANEK</strong> 去 2F 大浴場泡熱湯最消疲勞；週四、週五還有平日晚間免費 Happy Hour 飲品別錯過！</p></div>' +
       "  </div>" +
       "</section>";
 
@@ -598,6 +633,9 @@
             '      <div class="spot-jp-name">' + escapeHtml(s.jpName) + "</div>" +
             "    </div>" +
             '    <div class="spot-header-actions">' +
+            (s.officialUrl
+              ? '<a href="' + escapeHtml(s.officialUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm">🌐 飯店官網 ↗</a>'
+              : "") +
             '      <a href="' + mapsUrl(s.mapQuery) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm">📍 Google Maps</a>' +
             "    </div>" +
             "  </div>" +
@@ -700,6 +738,7 @@
       "  </div>" +
       '  <div class="bookings-grid">' +
       renderFlightCard() +
+      renderHotelCard() +
       renderTransferCard() +
       renderKimonoCard() +
       "  </div>" +
@@ -714,9 +753,9 @@
       "    </div>" +
       "  </div>" +
       '  <div class="info-grid">' +
-      '    <div class="info-card"><h3>🏨 京都飯店（4 晚）</h3><p>確認後可將飯店中英文／日文名稱、地址、入住編號與 Check-in/out 時間補進 <code>js/data.js</code>，現場坐計程車一秒就能給司機看。</p></div>' +
-      '    <div class="info-card"><h3>🚂 嵯峨野小火車＆保津川遊船</h3><p>訂好 Day 2 班次後，把確切發車時間（如 09:02 / 10:02）、車廂座位與船票預約碼補進來。</p></div>' +
-      '    <div class="info-card"><h3>🚗 Day 1 機場包車／行李宅配 & Day 5 回程接機</h3><p>若預約了關西機場包車去勝尾寺，或是 12/07 桃園機場回林口的接機，也能直接加進本頁統一管理！</p></div>' +
+      '    <div class="info-card"><h3>🏨 同行其餘房號（6 大 1 小）</h3><p>目前已完成 <strong>HOTEL AMANEK 京都河原町五條</strong> 訂單 <code>1772192621</code>（1 間房）；其餘同行成員的飯店訂單編號若有需要也可一併補進 <code>js/data.js</code>。</p></div>' +
+      '    <div class="info-card"><h3>🚂 嵯峨野小火車＆保津川遊船</h3><p>訂好 Day 2 班次（6 大 1 小）後，把確切發車時間（如 09:02 / 10:02）、車廂座位與船票預約碼補進來。</p></div>' +
+      '    <div class="info-card"><h3>🚗 Day 1 機場包車／行李宅配 & Day 5 回程接機</h3><p>若預約了 9–10 人座關西機場包車去勝尾寺，或是 12/07 桃園機場回林口的接機，也能直接加進本頁統一管理！</p></div>' +
       "  </div>" +
       "</section>";
 
