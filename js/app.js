@@ -93,8 +93,8 @@
       { href: "index.html", id: "index", label: "總覽", mobileIcon: "🏠", mobileLabel: "總覽" },
       { href: "day1.html", id: "day1", num: "D1", label: "勝尾寺", mobileIcon: "D1", mobileLabel: "勝尾寺" },
       { href: "day2.html", id: "day2", num: "D2", label: "嵐山", mobileIcon: "D2", mobileLabel: "嵐山" },
-      { href: "day3.html", id: "day3", num: "D3", label: "和服・東山", mobileIcon: "D3", mobileLabel: "和服" },
-      { href: "day4.html", id: "day4", num: "D4", label: "貴船", mobileIcon: "D4", mobileLabel: "貴船" },
+      { href: "day3.html", id: "day3", num: "D3", label: "和服・清水", mobileIcon: "D3", mobileLabel: "和服" },
+      { href: "day4.html", id: "day4", num: "D4", label: "貴船/三千院", mobileIcon: "D4", mobileLabel: "洛北" },
       { href: "day5.html", id: "day5", num: "D5", label: "返台", mobileIcon: "D5", mobileLabel: "返台" },
       { href: "bookings.html", id: "bookings", label: "預約憑證", mobileIcon: "🎫", mobileLabel: "憑證" }
     ];
@@ -271,6 +271,16 @@
   function renderHotelCard() {
     const h = TRIP.bookings.hotel;
     if (!h) return "";
+    const roomsHtml = (h.rooms || [])
+      .map(function (rm, i) {
+        return (
+          '<div class="kv-row">' +
+          '  <span class="kv-label">客房 ' + (i + 1) + "</span>" +
+          '  <span class="kv-value"><span class="mono-code">' + escapeHtml(rm.id) + "</span>" + copyBtn(rm.id, "飯店訂單編號") + "<br/><span style=\"font-size:12.5px;color:var(--ink-secondary)\">" + escapeHtml(rm.desc) + "</span></span>" +
+          "</div>"
+        );
+      })
+      .join("");
     return (
       '<article class="voucher-card" id="card-hotel">' +
       '  <div class="voucher-head">' +
@@ -281,15 +291,13 @@
       '        <div class="voucher-title">' + escapeHtml(h.name) + "</div>" +
       "      </div>" +
       "    </div>" +
-      '    <span class="tag tag--moss">已付款確認</span>' +
+      '    <span class="tag tag--moss">3 房含早餐</span>' +
       "  </div>" +
       '  <div class="voucher-body">' +
       '    <div class="kv-list">' +
-      '      <div class="kv-row"><span class="kv-label">訂單編號</span><span class="kv-value"><span class="mono-code">' + escapeHtml(h.id) + "</span>" + copyBtn(h.id, "飯店訂單編號") + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">入住日期</span><span class="kv-value"><strong>' + escapeHtml(h.dates) + "</strong></span></div>" +
-      '      <div class="kv-row"><span class="kv-label">英文店名</span><span class="kv-value">' + escapeHtml(h.nameEn) + "</span></div>" +
+      roomsHtml +
       '      <div class="kv-row"><span class="kv-label">日文地址</span><span class="kv-value">' + escapeHtml(h.addressJp) + copyBtn(h.addressJp, "飯店日文地址") + "</span></div>" +
-      '      <div class="kv-row"><span class="kv-label">客房備註</span><span class="kv-value" style="font-size:13px">' + escapeHtml(h.roomsNote) + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">周邊交通</span><span class="kv-value" style="font-size:13px">' + escapeHtml(h.access) + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">必享設施</span><span class="kv-value" style="font-size:13px">' + escapeHtml(h.highlights) + "</span></div>" +
       "    </div>" +
@@ -297,6 +305,39 @@
       '  <div class="voucher-foot">' +
       '    <a href="' + escapeHtml(h.officialUrl) + '" target="_blank" rel="noopener noreferrer">🌐 飯店官網 ↗</a>' +
       '    <a href="' + mapsUrl(h.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟 Google Maps</a>' +
+      "  </div>" +
+      "</article>"
+    );
+  }
+
+  function renderHozugawaCard() {
+    const b = TRIP.bookings.hozugawa;
+    if (!b) return "";
+    return (
+      '<article class="voucher-card" id="card-hozugawa">' +
+      '  <div class="voucher-head">' +
+      '    <div class="voucher-head-left">' +
+      '      <span class="voucher-icon">🚣</span>' +
+      "      <div>" +
+      '        <div class="voucher-type">⑤ 12/04 11:00 AM · DAY 2 BOAT</div>' +
+      '        <div class="voucher-title">' + escapeHtml(b.title) + "</div>" +
+      "      </div>" +
+      "    </div>" +
+      '    <span class="tag tag--indigo">已出票</span>' +
+      "  </div>" +
+      '  <div class="voucher-body">' +
+      '    <div class="kv-list">' +
+      '      <div class="kv-row"><span class="kv-label">訂單編號</span><span class="kv-value"><span class="mono-code">' + escapeHtml(b.id) + "</span>" + copyBtn(b.id, "保津川遊船訂單號") + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">乘船日期</span><span class="kv-value"><strong>' + escapeHtml(b.date) + " " + escapeHtml(b.departureTime) + "</strong></span></div>" +
+      '      <div class="kv-row"><span class="kv-label">上船地點</span><span class="kv-value">' + escapeHtml(b.boardingPlace) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">航程時間</span><span class="kv-value">' + escapeHtml(b.duration) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">票券狀態</span><span class="kv-value">' + escapeHtml(b.status) + "</span></div>" +
+      '      <div class="kv-row"><span class="kv-label">登船提醒</span><span class="kv-value" style="font-size:13px">' + escapeHtml(b.note) + "</span></div>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="voucher-foot">' +
+      '    <a href="' + mapsUrl(b.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟乘船場 Google Maps</a>' +
+      '    <a href="day2.html#d2-hozugawa">Day 2 遊船攻略 →</a>' +
       "  </div>" +
       "</article>"
     );
@@ -348,31 +389,36 @@
       .join("");
 
     return (
-      '<article class="voucher-card" id="card-kimono">' +
+      '<article class="voucher-card voucher-card--wide" id="card-kimono">' +
       '  <div class="voucher-head">' +
       '    <div class="voucher-head-left">' +
       '      <span class="voucher-icon">👘</span>' +
       "      <div>" +
-      '        <div class="voucher-type">⑤ 12/05 12:30 & 13:00 · DAY 3 KIMONO</div>' +
-      '        <div class="voucher-title">' + escapeHtml(k.storeName) + "（兩筆合併）</div>" +
+      '        <div class="voucher-type">⑥ 12/05 12:30 & 13:00 · DAY 3 KIMONO</div>' +
+      '        <div class="voucher-title">' + escapeHtml(k.storeName) + "（兩筆合併・共 6 大 1 小）</div>" +
       "      </div>" +
       "    </div>" +
-      '    <span class="tag tag--momiji">現場付款</span>' +
+      '    <span class="tag tag--momiji">20:00 前歸還</span>' +
       "  </div>" +
       '  <div class="voucher-body">' +
-      '    <div class="kv-list">' +
-      '      <div class="kv-row"><span class="kv-label">預約日期</span><span class="kv-value"><strong>' + escapeHtml(k.date) + "</strong></span></div>" +
-      '      <div class="kv-row"><span class="kv-label">總人數</span><span class="kv-value"><strong>' + escapeHtml(k.totalPeople) + "</strong></span></div>" +
+      '    <div class="charter-grid">' +
+      '      <div class="kv-list">' +
+      '        <div class="kv-row"><span class="kv-label">預約日期</span><span class="kv-value"><strong>' + escapeHtml(k.date) + "</strong></span></div>" +
+      '        <div class="kv-row"><span class="kv-label">總人數</span><span class="kv-value"><strong>' + escapeHtml(k.totalPeople) + "</strong></span></div>" +
       batchesHtml +
-      '      <div class="kv-row"><span class="kv-label">彩妝總計</span><span class="kv-value">' + escapeHtml(k.makeupTotal) + "</span></div>" +
-      '      <div class="kv-row"><span class="kv-label">確認店鋪</span><span class="kv-value"><strong>烏丸店</strong>（勿跑錯至清水店）</span></div>' +
-      '      <div class="kv-row"><span class="kv-label">費用付款</span><span class="kv-value">' + escapeHtml(k.deposit) + "</span></div>" +
-      '      <div class="kv-row"><span class="kv-label">取消規定</span><span class="kv-value" style="font-size:12.5px">' + escapeHtml(k.cancelPolicy) + "</span></div>" +
+      "      </div>" +
+      '      <div class="kv-list">' +
+      '        <div class="kv-row"><span class="kv-label">店鋪地址</span><span class="kv-value">' + escapeHtml(k.storeAddressJp) + copyBtn(k.storeAddressJp, "和服店地址") + "</span></div>" +
+      '        <div class="kv-row"><span class="kv-label">營業歸還</span><span class="kv-value"><strong>' + escapeHtml(k.storeHours) + "</strong></span></div>" +
+      '        <div class="kv-row"><span class="kv-label">彩妝總計</span><span class="kv-value">' + escapeHtml(k.makeupTotal) + "</span></div>" +
+      '        <div class="kv-row"><span class="kv-label">費用付款</span><span class="kv-value">' + escapeHtml(k.deposit) + "</span></div>" +
+      '        <div class="kv-row"><span class="kv-label">取消規定</span><span class="kv-value" style="font-size:12.5px">' + escapeHtml(k.cancelPolicy) + "</span></div>" +
+      "      </div>" +
       "    </div>" +
       "  </div>" +
       '  <div class="voucher-foot">' +
-      '    <a href="' + mapsUrl(k.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟 Google Maps（烏丸店）</a>' +
-      '    <a href="day3.html#d3-kimono">Day 3 和服攻略 →</a>' +
+      '    <a href="' + mapsUrl(k.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟 Google Maps（四条烏丸店）</a>' +
+      '    <a href="day3.html#d3-kimono">Day 3 清水寺↔八坂神社和服攻略 →</a>' +
       "  </div>" +
       "</article>"
     );
@@ -380,14 +426,15 @@
 
   function renderAllBookingsGrid() {
     /* 嚴格依發生時間順序排列（最先發生的在最上面）：
-       ① 12/03 04:30 林口送機 → ② 12/03 08:05 華航航班 → ③ 12/03–12/07 日本 5 日包車
-       → ④ 12/03–12/07 京都飯店 → ⑤ 12/05 12:30 & 13:00 Tekuteku 和服（合併兩單） */
+       ① 12/03 04:30 林口送機 → ② 12/03 08:05 華航航班 → ③ 12/03–12/07 日本 5 日包車 [wide]
+       → ④ 12/03–12/07 京都飯店 3 房 → ⑤ 12/04 11:00 保津川遊船 → ⑥ 12/05 Tekuteku 和服 [wide] */
     return (
       '<div class="bookings-grid">' +
       renderTransferCard() +
       renderFlightCard() +
       renderCharterCard() +
       renderHotelCard() +
+      renderHozugawaCard() +
       renderKimonoCard() +
       "</div>"
     );
@@ -473,6 +520,14 @@
       renderAllBookingsGrid() +
       "</section>";
 
+    const foliageBtns = (TRIP.foliageLinks || [])
+      .map(function (fl) {
+        return (
+          '<a href="' + escapeHtml(fl.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm">🍁 ' + escapeHtml(fl.name) + " ↗</a>"
+        );
+      })
+      .join("");
+
     const seasonHtml =
       '<section class="section-block" aria-labelledby="sec-season">' +
       '  <div class="section-head">' +
@@ -480,14 +535,41 @@
       '      <div class="section-kicker">EARLY DECEMBER IN KYOTO</div>' +
       '      <h2 class="section-title" id="sec-season">12 月初京都關鍵攻略（6 大 1 小必看）</h2>' +
       "    </div>" +
+      '    <div class="section-actions">' + foliageBtns + "</div>" +
       "  </div>" +
       '  <div class="info-grid">' +
-      '    <div class="info-card"><h3>🍁 紅葉尾聲與「敷紅葉」</h3><p>12/3–12/7 正值京都晚秋紅葉尾聲：常寂光寺、永觀堂、下鴨神社常有最美的「紅楓落葉地毯（敷紅葉）」，人潮比 11 月下旬少許多，拍照更悠閒。</p></div>' +
-      '    <div class="info-card"><h3>🌅 天黑早・冬季提早閉門</h3><p>12 月初京都約 <strong>16:45 日落</strong>，且許多寺廟進入冬季營業時間（銀閣寺、南禪寺三門等 <strong>16:30 關門</strong>），務必把握白天黃金光線。</p></div>' +
-      '    <div class="info-card"><h3>🚐 全程 5 日 10 座包車（¥238,000）</h3><p>6 大 1 小＋6 件行李＋輕便推車一車搞定！一日用車 10 小時（超時 ¥5,000–6,000／時），記得<strong>備妥日幣現金現場付款</strong>，輕鬆暢玩無需擠公車。</p></div>' +
-      '    <div class="info-card"><h3>♨️ 善用飯店大浴場＆平日 Happy Hour</h3><p>12 月保津川（D2）與貴船（D4）體感偏冷，晚上回 <strong>HOTEL AMANEK</strong> 去 2F 大浴場泡熱湯最消疲勞；週四、週五還有平日晚間免費 Happy Hour 飲品別錯過！</p></div>' +
+      '    <div class="info-card"><h3>🍁 即時楓葉與山上天氣</h3><p>12/3–12/7 為紅葉尾聲「敷紅葉」期；Day 4 貴船神社與大原三千院都在山上，出發前點上方 <strong>tenki.jp／Weathernews</strong> 確認當週楓況再拍板！</p></div>' +
+      '    <div class="info-card"><h3>🌅 天黑早・注意冬季閉門</h3><p>12 月初京都約 <strong>16:45 日落</strong>（三千院 16:30 關門），Day 3 穿和服可最晚 <strong>20:00 前</strong>歸還，傍晚八坂神社點燈後超好拍！</p></div>' +
+      '    <div class="info-card"><h3>🚐 全程 5 日 10 座包車（¥238,000）</h3><p>6 大 1 小＋6 件行李＋輕便推車一車搞定！一日用車 10 小時（超時 ¥5,000–6,000／時），記得<strong>備妥日幣現金現場付款</strong>，長輩與小孩免擠公車。</p></div>' +
+      '    <div class="info-card"><h3>♨️ 飯店 3 房皆含早餐＆大浴場</h3><p>12 月保津川（D2）與洛北山區（D4）體感偏冷，回 <strong>HOTEL AMANEK</strong> 去 2F 大浴場泡熱湯最消疲勞；週四、週五還有平日晚間免費 Happy Hour！</p></div>' +
       "  </div>" +
       "</section>";
+
+    const sengokuHtml =
+      TRIP.sengokuNotes && TRIP.sengokuNotes.length
+        ? '<section class="section-block" aria-labelledby="sec-sengoku">' +
+          '  <div class="section-head">' +
+          "    <div>" +
+          '      <div class="section-kicker">HISTORY BONUS · SENGOKU KYOTO</div>' +
+          '      <h2 class="section-title" id="sec-sengoku">順遊彩蛋：京都戰國歷史＆血天井速覽</h2>' +
+          "    </div>" +
+          "  </div>" +
+          '  <div class="info-grid">' +
+          TRIP.sengokuNotes
+            .map(function (s) {
+              return (
+                '<div class="info-card">' +
+                "  <h3>⚔️ " + escapeHtml(s.name) + "</h3>" +
+                '  <p style="font-size:12.5px;color:var(--accent-momiji);font-weight:600;margin-bottom:6px">' + escapeHtml(s.area) + "</p>" +
+                "  <p>" + escapeHtml(s.desc) + "</p>" +
+                '  <p style="margin-top:8px"><a href="' + mapsUrl(s.mapQuery) + '" target="_blank" rel="noopener noreferrer" class="food-link-pill">📍 Google Maps</a></p>' +
+                "</div>"
+              );
+            })
+            .join("") +
+          "  </div>" +
+          "</section>"
+        : "";
 
     const checklistHtml =
       '<section class="section-block" aria-labelledby="sec-checklist">' +
@@ -524,7 +606,7 @@
       "  </div>" +
       "</section>";
 
-    mount.innerHTML = heroHtml + daysHtml + bookingsHtml + seasonHtml + checklistHtml;
+    mount.innerHTML = heroHtml + daysHtml + bookingsHtml + seasonHtml + sengokuHtml + checklistHtml;
     initChecklist();
   }
 
@@ -1036,9 +1118,9 @@
       "    </div>" +
       "  </div>" +
       '  <div class="info-grid">' +
-      '    <div class="info-card"><h3>🏨 同行其餘房號（6 大 1 小）</h3><p>目前已完成 <strong>HOTEL AMANEK 京都河原町五條</strong> 訂單 <code>1772192621</code>（1 間房）；其餘同行成員的飯店訂單編號若有需要也可一併補進 <code>js/data.js</code>。</p></div>' +
-      '    <div class="info-card"><h3>🚂 嵯峨野小火車＆保津川遊船</h3><p>訂好 Day 2 班次（6 大 1 小）後，把確切發車時間（如 09:02 / 10:02）、車廂座位與船票預約碼補進來。</p></div>' +
+      '    <div class="info-card"><h3>🚂 Day 2 嵯峨野小火車（選配）</h3><p>保津川遊船（11:00 AM・<code>KKday-26KK258464025</code>）已出票！可視兩老體力決定早上是否加搭 09:02 小火車，或由包車直達龜岡乘船場。</p></div>' +
       '    <div class="info-card"><h3>🚕 Day 5 桃園機場回程接機</h3><p>12/07 16:50 抵達桃園機場二航廈後，若有預約台灣回程接機也可補進本頁統一查看！</p></div>' +
+      '    <div class="info-card"><h3>🍽️ 6 大 1 小人氣餐廳預約</h3><p>若決定吃三嶋亭壽喜燒、弘燒肉或天龍寺篩月等京都名店，7 人座建議提早於官網訂位，訂好後可補記時間在此。</p></div>' +
       "  </div>" +
       "</section>";
 
