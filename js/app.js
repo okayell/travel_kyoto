@@ -197,7 +197,7 @@
       '    <div class="voucher-head-left">' +
       '      <span class="voucher-icon">✈️</span>' +
       "      <div>" +
-      '        <div class="voucher-type">FLIGHT RESERVATION</div>' +
+      '        <div class="voucher-type">② 12/03 08:05 去程・12/07 14:30 回程</div>' +
       '        <div class="voucher-title">' + escapeHtml(f.airline) + "</div>" +
       "      </div>" +
       "    </div>" +
@@ -215,6 +215,59 @@
     );
   }
 
+  function renderCharterCard() {
+    const c = TRIP.bookings.charter;
+    if (!c) return "";
+    return (
+      '<article class="voucher-card voucher-card--wide" id="card-charter">' +
+      '  <div class="voucher-head">' +
+      '    <div class="voucher-head-left">' +
+      '      <span class="voucher-icon">🚐</span>' +
+      "      <div>" +
+      '        <div class="voucher-type">③ 12/03 11:35 – 12/07 · 5-DAY PRIVATE CHARTER</div>' +
+      '        <div class="voucher-title">' + escapeHtml(c.provider) + "（" + escapeHtml(c.vehicle) + "）</div>" +
+      "      </div>" +
+      "    </div>" +
+      '    <span class="tag tag--momiji">現場付日幣現金</span>' +
+      "  </div>" +
+      '  <div class="voucher-body">' +
+      '    <div class="charter-grid">' +
+      "      <div>" +
+      '        <div class="charter-days">' +
+      c.dailyBreakdown
+        .map(function (d) {
+          return (
+            '<div class="charter-day-row">' +
+            "  <span><strong>" + escapeHtml(d.day) + "</strong> · " + escapeHtml(d.route) + "</span>" +
+            '  <span class="charter-day-price">' + escapeHtml(d.price) + "</span>" +
+            "</div>"
+          );
+        })
+        .join("") +
+      "        </div>" +
+      '        <div class="charter-total-bar">' +
+      '          <span><strong>5 日合計（到日本付現金）</strong></span>' +
+      '          <span class="charter-total-val">' + escapeHtml(c.totalJpy) + "（" + escapeHtml(c.totalTwd) + "）</span>" +
+      "        </div>" +
+      "      </div>" +
+      '      <div class="kv-list">' +
+      '        <div class="kv-row"><span class="kv-label">用車日期</span><span class="kv-value"><strong>' + escapeHtml(c.dateRange) + "</strong></span></div>" +
+      '        <div class="kv-row"><span class="kv-label">搭乘人數</span><span class="kv-value">' + escapeHtml(c.party) + "</span></div>" +
+      '        <div class="kv-row"><span class="kv-label">行李推車</span><span class="kv-value">' + escapeHtml(c.luggage) + "</span></div>" +
+      '        <div class="kv-row"><span class="kv-label">費用包含</span><span class="kv-value" style="font-size:13px">' + escapeHtml(c.included) + "</span></div>" +
+      '        <div class="kv-row"><span class="kv-label">用車時間</span><span class="kv-value" style="font-size:13px">' + escapeHtml(c.hoursRule) + "</span></div>" +
+      '        <div class="kv-row"><span class="kv-label">免費等待</span><span class="kv-value" style="font-size:13px">' + escapeHtml(c.waitRule) + "</span></div>" +
+      "      </div>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="voucher-foot">' +
+      "    <span>💰 提醒：<strong>到日本現場才付日幣現金 ¥238,000</strong>（請提前換好日幣帶身上）</span>" +
+      '    <a href="day1.html#d1-kix">Day 1 接機與勝尾寺動線 →</a>' +
+      "  </div>" +
+      "</article>"
+    );
+  }
+
   function renderHotelCard() {
     const h = TRIP.bookings.hotel;
     if (!h) return "";
@@ -224,7 +277,7 @@
       '    <div class="voucher-head-left">' +
       '      <span class="voucher-icon">🏨</span>' +
       "      <div>" +
-      '        <div class="voucher-type">HOTEL RESERVATION · 4 NIGHTS</div>' +
+      '        <div class="voucher-type">④ 12/03 入住 – 12/07 退房 · 4 NIGHTS</div>' +
       '        <div class="voucher-title">' + escapeHtml(h.name) + "</div>" +
       "      </div>" +
       "    </div>" +
@@ -257,7 +310,7 @@
       '    <div class="voucher-head-left">' +
       '      <span class="voucher-icon">🚕</span>' +
       "      <div>" +
-      '        <div class="voucher-type">AIRPORT TRANSFER</div>' +
+      '        <div class="voucher-type">① 12/03 04:30 · AIRPORT TRANSFER</div>' +
       '        <div class="voucher-title">' + escapeHtml(t.title) + "</div>" +
       "      </div>" +
       "    </div>" +
@@ -267,16 +320,15 @@
       '    <div class="kv-list">' +
       '      <div class="kv-row"><span class="kv-label">訂單號碼</span><span class="kv-value"><span class="mono-code">' + escapeHtml(t.id) + "</span>" + copyBtn(t.id, "送機訂單號") + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">上車時間</span><span class="kv-value"><strong>' + escapeHtml(t.date) + " " + escapeHtml(t.pickupTime) + "</strong></span></div>" +
+      '      <div class="kv-row"><span class="kv-label">對應航班</span><span class="kv-value"><span class="mono-code">' + escapeHtml(t.flightNo) + "</span> · " + escapeHtml(t.flightTime) + " 起飛</span></div>" +
       '      <div class="kv-row"><span class="kv-label">上車地點</span><span class="kv-value">' + escapeHtml(t.pickupAddress) + copyBtn(t.pickupAddress, "上車地址") + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">送達終點</span><span class="kv-value">' + escapeHtml(t.dropoff) + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">車型配置</span><span class="kv-value">' + escapeHtml(t.vehicle) + " · " + escapeHtml(t.passengers) + " · " + escapeHtml(t.luggage) + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">附加服務</span><span class="kv-value"><span class="tag tag--moss">' + escapeHtml(t.extras) + "</span></span></div>" +
-      '      <div class="kv-row"><span class="kv-label">聯絡人</span><span class="kv-value">' + escapeHtml(t.contactName) + " · " + escapeHtml(t.contactPhone) + "</span></div>" +
-      '      <div class="kv-row"><span class="kv-label">Email</span><span class="kv-value mono-code" style="font-size:12.5px">' + escapeHtml(t.contactEmail) + "</span></div>" +
       "    </div>" +
       "  </div>" +
       '  <div class="voucher-foot">' +
-      "    <span>⚠️ 訂單登記航班 08:10，新時刻為 <strong>08:05</strong>（04:30 出發充裕）</span>" +
+      "    <span>04:30 林口準時發車，抵達桃園二航廈時間充裕</span>" +
       "  </div>" +
       "</article>"
     );
@@ -284,27 +336,37 @@
 
   function renderKimonoCard() {
     const k = TRIP.bookings.kimono;
+    const batchesHtml = k.batches
+      .map(function (b, idx) {
+        return (
+          '<div class="kv-row">' +
+          '  <span class="kv-label">預約 ' + (idx + 1) + "（" + escapeHtml(b.time) + "）</span>" +
+          '  <span class="kv-value"><span class="mono-code">' + escapeHtml(b.id) + "</span>" + copyBtn(b.id, "和服預訂 ID") + "<br/><span style=\"font-size:12.5px;color:var(--ink-secondary)\">" + escapeHtml(b.people) + "｜" + escapeHtml(b.services) + "</span></span>" +
+          "</div>"
+        );
+      })
+      .join("");
+
     return (
       '<article class="voucher-card" id="card-kimono">' +
       '  <div class="voucher-head">' +
       '    <div class="voucher-head-left">' +
       '      <span class="voucher-icon">👘</span>' +
       "      <div>" +
-      '        <div class="voucher-type">KIMONO RENTAL · DAY 3</div>' +
-      '        <div class="voucher-title">' + escapeHtml(k.storeName) + "</div>" +
+      '        <div class="voucher-type">⑤ 12/05 12:30 & 13:00 · DAY 3 KIMONO</div>' +
+      '        <div class="voucher-title">' + escapeHtml(k.storeName) + "（兩筆合併）</div>" +
       "      </div>" +
       "    </div>" +
       '    <span class="tag tag--momiji">現場付款</span>' +
       "  </div>" +
       '  <div class="voucher-body">' +
       '    <div class="kv-list">' +
-      '      <div class="kv-row"><span class="kv-label">預訂 ID</span><span class="kv-value"><span class="mono-code">' + escapeHtml(k.id) + "</span>" + copyBtn(k.id, "和服預訂 ID") + "</span></div>" +
-      '      <div class="kv-row"><span class="kv-label">預約時間</span><span class="kv-value"><strong>' + escapeHtml(k.date) + " " + escapeHtml(k.time) + "</strong></span></div>" +
+      '      <div class="kv-row"><span class="kv-label">預約日期</span><span class="kv-value"><strong>' + escapeHtml(k.date) + "</strong></span></div>" +
+      '      <div class="kv-row"><span class="kv-label">總人數</span><span class="kv-value"><strong>' + escapeHtml(k.totalPeople) + "</strong></span></div>" +
+      batchesHtml +
+      '      <div class="kv-row"><span class="kv-label">彩妝總計</span><span class="kv-value">' + escapeHtml(k.makeupTotal) + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">確認店鋪</span><span class="kv-value"><strong>烏丸店</strong>（勿跑錯至清水店）</span></div>' +
-      '      <div class="kv-row"><span class="kv-label">人數方案</span><span class="kv-value">' + escapeHtml(k.people) + "</span></div>" +
-      '      <div class="kv-row"><span class="kv-label">預約服務</span><span class="kv-value">' + escapeHtml(k.services) + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">費用付款</span><span class="kv-value">' + escapeHtml(k.deposit) + "</span></div>" +
-      '      <div class="kv-row"><span class="kv-label">預訂人</span><span class="kv-value">' + escapeHtml(k.contactName) + " · " + escapeHtml(k.contactPhone) + "</span></div>" +
       '      <div class="kv-row"><span class="kv-label">取消規定</span><span class="kv-value" style="font-size:12.5px">' + escapeHtml(k.cancelPolicy) + "</span></div>" +
       "    </div>" +
       "  </div>" +
@@ -313,6 +375,21 @@
       '    <a href="day3.html#d3-kimono">Day 3 和服攻略 →</a>' +
       "  </div>" +
       "</article>"
+    );
+  }
+
+  function renderAllBookingsGrid() {
+    /* 嚴格依發生時間順序排列（最先發生的在最上面）：
+       ① 12/03 04:30 林口送機 → ② 12/03 08:05 華航航班 → ③ 12/03–12/07 日本 5 日包車
+       → ④ 12/03–12/07 京都飯店 → ⑤ 12/05 12:30 & 13:00 Tekuteku 和服（合併兩單） */
+    return (
+      '<div class="bookings-grid">' +
+      renderTransferCard() +
+      renderFlightCard() +
+      renderCharterCard() +
+      renderHotelCard() +
+      renderKimonoCard() +
+      "</div>"
     );
   }
 
@@ -348,7 +425,7 @@
       '  <div class="section-head">' +
       "    <div>" +
       '      <div class="section-kicker">FIVE-DAY ITINERARY</div>' +
-      '      <h2 class="section-title" id="sec-days">每日獨立行程頁（點擊進入詳解）</h2>' +
+      '      <h2 class="section-title" id="sec-days">每日行程</h2>' +
       "    </div>" +
       '    <div class="section-actions">' +
       '      <a href="day1.html" class="btn btn-primary btn-sm">從 Day 1 開始看 →</a>' +
@@ -387,18 +464,13 @@
       '  <div class="section-head">' +
       "    <div>" +
       '      <div class="section-kicker">CONFIRMED RESERVATIONS</div>' +
-      '      <h2 class="section-title" id="sec-bookings">已預約項目總覽</h2>' +
+      '      <h2 class="section-title" id="sec-bookings">已預約項目（依日期時間排序）</h2>' +
       "    </div>" +
       '    <div class="section-actions">' +
       '      <a href="bookings.html" class="btn btn-sm">前往完整預約憑證＆日文提示卡 →</a>' +
       "    </div>" +
       "  </div>" +
-      '  <div class="bookings-grid">' +
-      renderFlightCard() +
-      renderHotelCard() +
-      renderTransferCard() +
-      renderKimonoCard() +
-      "  </div>" +
+      renderAllBookingsGrid() +
       "</section>";
 
     const seasonHtml =
@@ -412,7 +484,7 @@
       '  <div class="info-grid">' +
       '    <div class="info-card"><h3>🍁 紅葉尾聲與「敷紅葉」</h3><p>12/3–12/7 正值京都晚秋紅葉尾聲：常寂光寺、永觀堂、下鴨神社常有最美的「紅楓落葉地毯（敷紅葉）」，人潮比 11 月下旬少許多，拍照更悠閒。</p></div>' +
       '    <div class="info-card"><h3>🌅 天黑早・冬季提早閉門</h3><p>12 月初京都約 <strong>16:45 日落</strong>，且許多寺廟進入冬季營業時間（銀閣寺、南禪寺三門等 <strong>16:30 關門</strong>），務必把握白天黃金光線。</p></div>' +
-      '    <div class="info-card"><h3>🚕 6 大 1 小移動與計程車策略</h3><p>7 人同行在京都搭計程車建議<strong>分搭 2 輛</strong>（如 Day 3 穿和服去南禪寺、Day 5 去京都車站），均攤便宜又免擠公車；去貴船直接從飯店旁<strong>京阪「清水五條站」</strong>免轉車直達出町柳超順！</p></div>' +
+      '    <div class="info-card"><h3>🚐 全程 5 日 10 座包車（¥238,000）</h3><p>6 大 1 小＋6 件行李＋輕便推車一車搞定！一日用車 10 小時（超時 ¥5,000–6,000／時），記得<strong>備妥日幣現金現場付款</strong>，輕鬆暢玩無需擠公車。</p></div>' +
       '    <div class="info-card"><h3>♨️ 善用飯店大浴場＆平日 Happy Hour</h3><p>12 月保津川（D2）與貴船（D4）體感偏冷，晚上回 <strong>HOTEL AMANEK</strong> 去 2F 大浴場泡熱湯最消疲勞；週四、週五還有平日晚間免費 Happy Hour 飲品別錯過！</p></div>' +
       "  </div>" +
       "</section>";
@@ -515,7 +587,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     頁面 2：每日獨立行程頁 (day1.html ~ day5.html)
+     頁面 2：每日行程頁 (day1.html ~ day5.html)
      ------------------------------------------------------------------------ */
   function renderDayPage(dayNum) {
     const mount = document.getElementById("page-content");
@@ -559,12 +631,22 @@
         ? '<section class="advisory-stack" aria-label="當日重點提醒">' +
           day.advisories
             .map(function (a) {
+              const contentHtml =
+                a.bullets && a.bullets.length
+                  ? '<ul class="advisory-list">' +
+                    a.bullets
+                      .map(function (b) {
+                        return "<li>" + b + "</li>";
+                      })
+                      .join("") +
+                    "</ul>"
+                  : "<div>" + escapeHtml(a.text) + "</div>";
               return (
                 '<div class="advisory advisory--' + escapeHtml(a.type) + '">' +
                 '  <div class="advisory-icon" aria-hidden="true">' + a.icon + "</div>" +
                 '  <div class="advisory-body">' +
                 '    <div class="advisory-title">' + escapeHtml(a.title) + "</div>" +
-                "    <div>" + escapeHtml(a.text) + "</div>" +
+                contentHtml +
                 "  </div>" +
                 "</div>"
               );
@@ -723,25 +805,13 @@
       '  <div class="section-head">' +
       "    <div>" +
       '      <div class="section-kicker">ALL RESERVATIONS & VOUCHERS</div>' +
-      '      <h1 class="section-title" style="font-size:28px">預約憑證、聯絡資訊與現場日文小卡</h1>' +
+      '      <h1 class="section-title" style="font-size:28px">預約憑證與現場日文小卡（依日期排序）</h1>' +
       "    </div>" +
       '    <div class="section-actions">' +
       '      <button type="button" class="btn btn-sm" id="btn-print-bookings">🖨️ 列印 / 存成 PDF</button>' +
       "    </div>" +
       "  </div>" +
-      '  <div class="advisory advisory--info" style="margin-bottom:22px">' +
-      '    <div class="advisory-icon">🔒</div>' +
-      '    <div class="advisory-body">' +
-      '      <div class="advisory-title">公開網頁隱私保護已套用</div>' +
-      '      <div>為兼顧旅行查詢便利與公開網頁隱私，本頁已自動遮罩林口詳細門牌、完整手機號碼與 Email，保留時間、車型、航班、訂單編號與和服店鋪資訊供現場核對使用。</div>' +
-      "    </div>" +
-      "  </div>" +
-      '  <div class="bookings-grid">' +
-      renderFlightCard() +
-      renderHotelCard() +
-      renderTransferCard() +
-      renderKimonoCard() +
-      "  </div>" +
+      renderAllBookingsGrid() +
       "</section>";
 
     const hotelSlotHtml =
@@ -755,7 +825,7 @@
       '  <div class="info-grid">' +
       '    <div class="info-card"><h3>🏨 同行其餘房號（6 大 1 小）</h3><p>目前已完成 <strong>HOTEL AMANEK 京都河原町五條</strong> 訂單 <code>1772192621</code>（1 間房）；其餘同行成員的飯店訂單編號若有需要也可一併補進 <code>js/data.js</code>。</p></div>' +
       '    <div class="info-card"><h3>🚂 嵯峨野小火車＆保津川遊船</h3><p>訂好 Day 2 班次（6 大 1 小）後，把確切發車時間（如 09:02 / 10:02）、車廂座位與船票預約碼補進來。</p></div>' +
-      '    <div class="info-card"><h3>🚗 Day 1 機場包車／行李宅配 & Day 5 回程接機</h3><p>若預約了 9–10 人座關西機場包車去勝尾寺，或是 12/07 桃園機場回林口的接機，也能直接加進本頁統一管理！</p></div>' +
+      '    <div class="info-card"><h3>🚕 Day 5 桃園機場回程接機</h3><p>12/07 16:50 抵達桃園機場二航廈後，若有預約台灣回程接機也可補進本頁統一查看！</p></div>' +
       "  </div>" +
       "</section>";
 

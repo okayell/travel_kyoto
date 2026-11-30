@@ -472,8 +472,25 @@ p:last-child {
 .advisory-title {
   font-weight: 700;
   color: var(--ink-primary);
-  margin-bottom: 3px;
+  margin-bottom: 5px;
   font-size: 15px;
+}
+
+.advisory-list {
+  margin: 4px 0 0 0;
+  padding-left: 18px;
+}
+
+.advisory-list li {
+  margin-bottom: 5px;
+}
+
+.advisory-list li:last-child {
+  margin-bottom: 0;
+}
+
+.advisory-list strong {
+  color: var(--ink-primary);
 }
 
 /* Route Ribbon (Overview of Day stops) */
@@ -649,6 +666,61 @@ p:last-child {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+}
+
+.voucher-card--wide {
+  grid-column: 1 / -1;
+}
+
+.charter-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+}
+
+.charter-days {
+  display: grid;
+  gap: 7px;
+}
+
+.charter-day-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--surface-callout);
+  border: 1px solid var(--border-hairline);
+  font-size: 13.5px;
+}
+
+.charter-day-price {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent-momiji);
+  white-space: nowrap;
+}
+
+.charter-total-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: var(--accent-momiji-soft);
+  border: 1px solid rgba(184, 59, 42, 0.22);
+  font-size: 14px;
+}
+
+.charter-total-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent-momiji-dark);
+  font-size: 15.5px;
 }
 
 .voucher-head .tag {
@@ -1277,7 +1349,8 @@ p:last-child {
 /* Responsive Breakpoints */
 @media (max-width: 860px) {
   .spot-grid,
-  .bookings-grid {
+  .bookings-grid,
+  .charter-grid {
     grid-template-columns: 1fr;
   }
 
