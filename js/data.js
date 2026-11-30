@@ -15,7 +15,7 @@ window.KYOTO_TRIP = {
     hotelName: "京都河原町五條 HOTEL AMANEK",
     hotelUrl: "https://amanekhotels.jp/kyoto/",
     hotelMapQuery: "HOTEL AMANEK Kyoto Kawaramachi Gojo",
-    version: "v1.2（含 5 日包車與合併和服預約）"
+    version: "v1.3（新增餐廳官網連結與實景縮圖）"
   },
 
   /* ------------------------------------------------------------------------
@@ -252,6 +252,10 @@ window.KYOTO_TRIP = {
       stops: [
         {
           id: "d1-transfer",
+          photos: [
+            { src: "images/spots/d1-tpe-hall.jpg", caption: "桃園國際機場明亮寬敞的航廈大廳，清晨報到出發" },
+            { src: "images/spots/d1-china-airlines.jpg", caption: "中華航空客機自桃園機場起飛（CI 156 直飛大阪關西）" },
+          ],
           time: "04:30",
           duration: "車程約 35–45 分鐘",
           highlight: true,
@@ -285,6 +289,9 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d1-kix",
+          photos: [
+            { src: "images/spots/d1-kix-atrium.jpg", caption: "關西國際機場第一航廈（T1）挑高大廳，出關後與 10 座海獅包車會合" },
+          ],
           time: "11:35",
           duration: "入境＋領行李約 45–60 分鐘",
           highlight: true,
@@ -317,6 +324,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d1-katsuoji",
+          photos: [
+            { src: "images/spots/d1-katsuoji-daruma.jpg", caption: "勝尾寺滿山可愛的紅色勝運小達摩，大人小孩邊走邊找超有趣" },
+            { src: "images/spots/d1-katsuoji-bridge.jpg", caption: "山門「お清め橋（淨身橋）」白霧繚繞的水池與古剎景致" },
+          ],
           time: "14:15",
           duration: "建議停留 1.5–2 小時",
           highlight: false,
@@ -357,6 +368,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d1-hotel",
+          photos: [
+            { src: "images/spots/d1-gojo-kamogawa.jpg", caption: "步行 2 分鐘即達的鴨川「五條大橋」黃昏與夜色" },
+            { src: "images/spots/d1-pontocho-night.jpg", caption: "河原町與先斗町周邊的京都燈籠小巷，第一晚散步覓食氛圍滿分" },
+          ],
           time: "17:30",
           duration: "辦理入住＋泡大浴場＋附近晚餐",
           highlight: true,
@@ -383,9 +398,28 @@ window.KYOTO_TRIP = {
             "飯店外觀是極具質感的京都現代木格柵建築，傍晚點燈後在門口拍一張合照很有旅宿雜誌感；往東走 2 分鐘就是鴨川「五條大橋」，夜景也很寧靜。"
           ],
           food: [
-            "<strong>飯店周邊／河原町五條</strong>：飯店出來就有 24 小時餐廳（如すき家／なか卯等）、居酒屋與超市熟食，第一晚清晨 04:30 起床很累的話，就在飯店附近輕鬆吃最舒服！",
-            "<strong>名代豬排 かつくら（Katsukura）</strong>：京都發源人氣炸豬排（四条河原町／京都車站皆有），6 大 1 小建議早點入座或分兩桌。",
-            "<strong>鳥貴族／迴轉壽司（壽司郎、藏壽司）</strong>：6 大 1 小點餐最自由、小朋友也吃得開心。"
+            "<strong>飯店周邊／河原町五條</strong>：飯店出來就有 24 小時餐廳（すき家／なか卯）、居酒屋與超市熟食，第一晚清晨 04:30 起床較累的話，就在飯店旁輕鬆吃最舒服！",
+            {
+              name: "名代豬排 かつくら（Katsukura）",
+              desc: "京都發源人氣炸豬排（四条河原町／京都車站皆有分店），外酥內嫩小朋友超愛，6 大 1 小建議早點入座或分兩桌。",
+              url: "https://www.katsukura.jp/",
+              mapQuery: "名代とんかつ かつくら 四条東洞院店",
+              image: "https://www.katsukura.jp/wp/wp-content/uploads/2020/11/parts_slide_pc_01.jpg"
+            },
+            {
+              name: "鳥貴族（Torikizoku）",
+              desc: "平價均一價日式串燒居酒屋，河原町與京都車站附近分店多，大人小酌、小孩吃雞肉串與釜飯超輕鬆。",
+              url: "https://torikizoku.co.jp/",
+              mapQuery: "鳥貴族 河原町 京都",
+              image: "https://torikizoku.co.jp/assets/uploads/2023/05/ogp.png"
+            },
+            {
+              name: "壽司郎（Sushiro）",
+              desc: "6 大 1 小點餐最自由、小朋友也吃得開心的零失誤選擇（可先用 App 預約抽號）。",
+              url: "https://www.akindo-sushiro.co.jp/",
+              mapQuery: "スシロー 京都河原町",
+              image: "https://www.akindo-sushiro.co.jp/shared/images/ogp.png"
+            }
           ],
           tips: [
             "<strong>6 大 1 小用餐小秘訣</strong>：京都熱門小店座位數不多，7 人同行容易需要拆桌（例如 4＋3）或稍微候位，想吃的晚餐名店（如燒肉、壽喜燒）建議事先預約！",
@@ -439,6 +473,10 @@ window.KYOTO_TRIP = {
       stops: [
         {
           id: "d2-sagano",
+          photos: [
+            { src: "images/spots/d2-sagano-train.jpg", caption: "復古紅黃配色的嵯峨野觀光小火車，發車前必在月台拍合照" },
+            { src: "images/spots/d2-sagano-gorge.jpg", caption: "小火車沿著保津川溪谷峭壁緩慢行駛的絕美沿途風景" },
+          ],
           time: "09:02 / 10:02",
           duration: "車程約 25 分鐘",
           highlight: true,
@@ -474,6 +512,9 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d2-hozugawa",
+          photos: [
+            { src: "images/spots/d2-hozugawa-boat.jpg", caption: "三位船夫手工撐篙划槳，帶領木船穿越保津川激流與晚秋峽谷" },
+          ],
           time: "10:00 / 11:00",
           duration: "航程約 1 小時 40 分～2 小時",
           highlight: true,
@@ -509,6 +550,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d2-lunch",
+          photos: [
+            { src: "images/spots/d2-togetsukyo.jpg", caption: "嵐山經典地標「渡月橋」與桂川開闊河景" },
+            { src: "images/spots/d2-arashiyama-autumn.jpg", caption: "深秋染上紅黃層次的嵐山群峰倒影與河畔風光" },
+          ],
           time: "12:15",
           duration: "約 1–1.2 小時",
           highlight: false,
@@ -531,11 +576,38 @@ window.KYOTO_TRIP = {
             "渡月橋往山景方向拍人像時，稍微站在橋北側河堤階梯，可以避開橋上滿滿路人並把整座木欄橋與山色收進畫面。"
           ],
           food: [
-            "<strong>嵐山よしむら（Yoshimura 蕎麥麵）</strong>：渡月橋正對面，二樓大片窗景正對渡月橋與嵐山，手工蕎麥麵配天婦羅極受歡迎。",
-            "<strong>鯛匠 HANANA</strong>：招牌胡麻醬鯛魚茶泡飯，但排隊人潮多，建議開店前或錯峰。",
-            "<strong>嵯峨とうふ 稲（稻 湯豆腐）</strong>：就在天龍寺斜對面，京都湯葉（豆皮）與湯豆腐套餐暖胃又溫和，小朋友也能吃。",
-            "<strong>% Arabica Kyoto Arashiyama</strong>：渡月橋河岸純白極簡咖啡廳，拿一杯熱拿鐵配河景超好拍。",
-            "<strong>中村屋總本店可樂餅 / 古都芋本舖霜淇淋</strong>：大街散步必吃現炸牛肉可樂餅，外酥內燙！"
+            {
+              name: "嵐山よしむら（Yoshimura 蕎麥麵）",
+              desc: "渡月橋正對面，二樓大片窗景直面渡月橋與嵐山，石臼手工蕎麥麵配天婦羅極受歡迎。",
+              url: "https://yoshimura-gr.com/arashiyama/",
+              mapQuery: "嵐山よしむら",
+              image: "https://yoshimura-gr.com/arashiyama/images/top/top-main4.jpg"
+            },
+            {
+              name: "鯛匠 HANANA",
+              desc: "招牌胡麻醬鯛魚茶泡飯名店，週五中午排隊人潮較多，建議下船後提早抽號或錯峰。",
+              url: "https://www.hanana-kyoto.com/",
+              mapQuery: "鯛匠HANANA 嵐山"
+            },
+            {
+              name: "嵯峨とうふ 稲（稻 湯豆腐）",
+              desc: "就在天龍寺斜對面，京都湯葉（豆皮）與熱騰騰湯豆腐套餐暖胃又溫和，三歲小孩也能吃。",
+              url: "https://www.kyo-ine.com/tofu/",
+              mapQuery: "嵯峨とうふ 稲 本店",
+              image: "https://www.kyo-ine.com/tofu/img/head_img01.png"
+            },
+            {
+              name: "% Arabica Kyoto Arashiyama",
+              desc: "渡月橋河岸純白極簡咖啡廳，點一杯熱拿鐵配桂川山景超好拍。",
+              url: "https://arabica.com/en/",
+              mapQuery: "% Arabica Kyoto Arashiyama",
+              image: "https://arabica.com/wp-content/uploads/2023/04/arabica-logo-1.jpg"
+            },
+            {
+              name: "中村屋總本店 可樂餅",
+              desc: "嵐山大街散步必吃現炸牛肉可樂餅，外酥內燙、香氣十足！",
+              mapQuery: "中村屋総本店 嵐山"
+            }
           ],
           tips: [
             "吃飽後建議在嵐山大街或天龍寺入口前先上好廁所，接下來的竹林小徑到常寂光寺路段廁所較少。"
@@ -543,6 +615,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d2-tenryuji",
+          photos: [
+            { src: "images/spots/d2-tenryuji-garden.jpg", caption: "世界遺產天龍寺「曹源池庭園」，巧妙借景嵐山與龜山" },
+            { src: "images/spots/d2-tenryuji-momiji.jpg", caption: "天龍寺境內通往北門沿路的火紅晚秋楓葉" },
+          ],
           time: "13:30",
           duration: "約 1 小時",
           highlight: false,
@@ -568,7 +644,13 @@ window.KYOTO_TRIP = {
             "<strong>大方丈走廊框景</strong>：若買諸堂參拜票，從室內往外透過木柱框住曹源池庭園，是最具禪意的建築構圖（冬天穿厚襪子，木地板很冰！）。"
           ],
           food: [
-            "<strong>篩月（しげつ）</strong>：天龍寺境內的米其林必比登精進料理（素食京料理），若想體驗正統素齋可事先預約午餐。"
+            {
+              name: "天龍寺 篩月（しげつ）",
+              desc: "天龍寺境內的米其林必比登精進料理（素食京料理），邊看庭園邊用餐，需事先於官網預約。",
+              url: "https://www.tenryuji.com/shigetsu/",
+              mapQuery: "天龍寺 篩月",
+              image: "https://www.tenryuji.com/assets_c/2010/03/entrance-thumb-160x109-133.jpg"
+            }
           ],
           tips: [
             "脫鞋進諸堂參觀時木地板非常冰冷，12 月強烈建議穿厚一點的襪子。"
@@ -576,6 +658,9 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d2-bamboo",
+          photos: [
+            { src: "images/spots/d2-bamboo-grove.jpg", caption: "數千根筆直孟宗竹交織而成的翡翠長廊「嵐山竹林小徑」" },
+          ],
           time: "14:35",
           duration: "約 30–40 分鐘",
           highlight: false,
@@ -607,6 +692,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d2-jojakkoji",
+          photos: [
+            { src: "images/spots/d2-jojakkoji-carpet.jpg", caption: "12 月初最具詩意的青苔與紅楓落葉地毯「敷紅葉」" },
+            { src: "images/spots/d2-jojakkoji-temple.jpg", caption: "小倉山坡古樸木構堂宇與滿山紅葉相映的嵐山秘境" },
+          ],
           time: "15:15",
           duration: "約 45–60 分鐘（趕 16:30 閉門前！）",
           highlight: true,
@@ -688,6 +777,10 @@ window.KYOTO_TRIP = {
       stops: [
         {
           id: "d3-nishiki",
+          photos: [
+            { src: "images/spots/d3-nishiki-arcade.jpg", caption: "掛滿「錦」字燈籠與彩繪玻璃拱頂的 400 年京都廚房「錦市場」" },
+            { src: "images/spots/d3-nishiki-food.jpg", caption: "繽紛傳統京漬物與京都老舖美食攤位" },
+          ],
           time: "09:45",
           duration: "約 1.5–2 小時（12:00 前離開）",
           highlight: false,
@@ -714,11 +807,32 @@ window.KYOTO_TRIP = {
             "在「錦天滿宮」一整排整齊的白色燈籠牆前拍全家福超亮眼。"
           ],
           food: [
-            "<strong>三木雞卵（みきけいらん）</strong>：現場手工煎製的高湯玉子燒，滑嫩多汁，小朋友超愛！",
-            "<strong>こんなもんじゃ（豆乳甜甜圈＆豆乳霜淇淋）</strong>：錦市場必吃元祖小吃，熱騰騰迷你甜甜圈一袋剛好大家分著吃。",
-            "<strong>櫂 KAI（章魚蛋 たこたまご）</strong>：小章魚頭裡塞著整顆鵪鶉蛋刷甜醬油，錦市場最具代表性的打卡美食。",
-            "<strong>鮮魚木村（生魚片串） / 汸臼庵（現炸天婦羅魚板棒）</strong>：海味愛好者必試，旁邊都有立食區可以吃完再走。",
-            "<strong>錦大丸（だし巻き與熟食） / 史努比茶屋雞蛋糕</strong>：邊逛邊挑喜歡的吃！"
+            {
+              name: "三木雞卵（みきけいらん）",
+              desc: "錦市場人氣老舖，現場手工煎製的高湯玉子燒滑嫩多汁，大人小孩都超愛！",
+              url: "https://mikikeiran.com/",
+              mapQuery: "三木鶏卵 錦市場",
+              image: "https://img20.shop-pro.jp/PA01192/781/etc_base64/c2xpZGU2QDJ4.jpg"
+            },
+            {
+              name: "こんなもんじゃ（豆乳甜甜圈）",
+              desc: "京とうふ藤野直營，熱騰騰迷你豆乳甜甜圈一袋剛好 6 大 1 小分著吃，還有豆乳霜淇淋。",
+              url: "https://www.kyotofu.co.jp/shoplist/monjya",
+              mapQuery: "こんなもんじゃ 錦市場",
+              image: "https://www.kyotofu.co.jp/wordpress/wp-content/uploads/2016/03/4d882b5365a4c808fce1e4872f99a72e.jpg"
+            },
+            {
+              name: "SNOOPY 茶屋 京都・錦",
+              desc: "可愛的史努比和風茶屋、現烤雞蛋糕與京都限定周邊，三歲小朋友會超喜歡！",
+              url: "https://www.snoopychaya.jp/",
+              mapQuery: "SNOOPY茶屋 京都・錦",
+              image: "https://u5xsyq54.user.webaccel.jp/wp-content/uploads/2024/04/ogp.webp"
+            },
+            {
+              name: "櫂 KAI（章魚蛋）＆ 鮮魚木村",
+              desc: "錦市場必打卡小章魚塞鵪鶉蛋「たこたまご」與立食生魚片串（記得於店家旁吃完再走）。",
+              mapQuery: "櫂 KAI 錦市場"
+            }
           ],
           tips: [
             "市場內多數小吃店收現金為主，記得準備 ¥1,000 鈔票和零錢。",
@@ -727,6 +841,9 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d3-kimono",
+          photos: [
+            { src: "images/spots/d3-kimono-walk.jpg", caption: "換上古董正絹和服漫步京都秋楓古巷的優雅氛圍" },
+          ],
           time: "12:30 / 13:00",
           duration: "兩梯次換裝＋妝髮約 90 分鐘（約 14:15–14:30 出發）",
           highlight: true,
@@ -763,6 +880,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d3-nanzenji",
+          photos: [
+            { src: "images/spots/d3-nanzenji-suirokaku.jpg", caption: "明治西洋紅磚拱橋「水路閣」與 12 月冬楓，穿和服必拍聖地" },
+            { src: "images/spots/d3-nanzenji-sanmon.jpg", caption: "日本三大門之一「南禪寺三門」宏偉木構與楓葉前景" },
+          ],
           time: "14:00",
           duration: "約 1 小時",
           highlight: true,
@@ -790,8 +911,19 @@ window.KYOTO_TRIP = {
             "<strong>三門巨大木柱下</strong>：站在三門下方拍全家福，人的比例顯得小小的好可愛，又能展現古建築的宏偉。"
           ],
           food: [
-            "<strong>Blue Bottle Coffee 藍瓶咖啡 京都店</strong>：距離南禪寺參道步行 5 分鐘！百年京町家改造的極美空間，喝杯熱拿鐵配現烤鬆餅，庭院拍照超有氣質。",
-            "<strong>南禪寺順正 / 奥丹南禪寺</strong>：京都最經典的百年湯豆腐老舖，庭園優美、熱呼呼的湯豆腐非常適合 12 月午後（建議預算與時間許可可先預約）。"
+            {
+              name: "Blue Bottle Coffee 藍瓶咖啡 京都店",
+              desc: "距離南禪寺參道步行 5 分鐘！百年京町家改造的極美空間，喝杯熱拿鐵配現烤鬆餅、庭院拍照超有氣質。",
+              url: "https://store.bluebottlecoffee.jp/pages/kyoto",
+              mapQuery: "ブルーボトルコーヒー 京都カフェ"
+            },
+            {
+              name: "南禪寺 順正（百年湯豆腐）",
+              desc: "南禪寺最經典的百年湯豆腐名店，日式庭園優美，12 月午後吃熱呼呼湯豆腐最享受（6 大 1 小建議先預約）。",
+              url: "https://to-fu.co.jp/",
+              mapQuery: "南禅寺 順正",
+              image: "https://to-fu.co.jp/manage/wp-content/themes/junsei/assets/images/common/ogimage.png"
+            }
           ],
           tips: [
             "週六水路閣遊客不少，稍微走到橋墩較後方（靠近南禪院側）人潮少很多，拍起來更乾淨！"
@@ -799,6 +931,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d3-eikando",
+          photos: [
+            { src: "images/spots/d3-eikando-pond.jpg", caption: "永觀堂「放生池」與極樂橋倒映漫天紅葉的明信片名景" },
+            { src: "images/spots/d3-eikando-roof.jpg", caption: "素有「紅葉的永觀堂」美譽的深紅楓海與古寺屋瓦" },
+          ],
           time: "15:10",
           duration: "約 1 小時",
           highlight: true,
@@ -833,6 +969,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d3-philosopher",
+          photos: [
+            { src: "images/spots/d3-philosopher-path.jpg", caption: "沿著琵琶湖疏水道蜿蜒的寧靜石板散步道「哲學之道」" },
+            { src: "images/spots/d3-ginkakuji-sand.jpg", caption: "銀閣寺（慈照寺）極具禪意的枯山水庭園「銀沙灘」" },
+          ],
           time: "16:15",
           duration: "約 30–45 分鐘（視天色與還和服時間彈性走）",
           highlight: false,
@@ -859,8 +999,27 @@ window.KYOTO_TRIP = {
             "站在跨越水渠的小石橋上，請攝影師從對岸水渠邊拍過去，背後是飄滿紅葉的溪水與古樸石燈籠，超有京都生活感。"
           ],
           food: [
-            "<strong>よーじやカフェ（Yojiya Cafe 銀閣寺店／周邊咖啡廳）</strong>：哲學之道沿線有許多溫暖町家咖啡店，天黑變冷時喝杯熱抹茶拿鐵超舒服。",
-            "<strong>晚餐推薦（四条烏丸／河原町，還完和服後吃！）</strong>：<strong>京都勝牛（炸牛排）</strong>、<strong>一蘭拉麵 河原町店</strong>、<strong>弘燒肉（京都和牛燒肉，建議提早預約！）</strong>或<strong>先斗町京料理</strong>。"
+            {
+              name: "よーじやカフェ（Yojiya Cafe）",
+              desc: "京都知名人臉拉花抹茶拿鐵與和風甜點咖啡館，天冷散步後歇腳取暖超舒服。",
+              url: "https://yojiyacafe.com/",
+              mapQuery: "よーじやカフェ 京都",
+              image: "https://yojiyacafe.com/wp-content/themes/yojiya-cafe2206/images/top/top41.png"
+            },
+            {
+              name: "京の焼肉処 弘（弘燒肉・還完和服晚餐）",
+              desc: "京都超人氣和牛燒肉名店，肉質超棒價格實在，6 大 1 小務必提早於官網預約！",
+              url: "https://yakiniku-hiro.com/",
+              mapQuery: "京の焼肉処 弘 京都",
+              image: "https://yakiniku-hiro.com/img/og_img.jpg"
+            },
+            {
+              name: "京都勝牛（炸牛排・河原町／先斗町）",
+              desc: "京都發源的現炸半熟牛排，還完和服在四条河原町吃超順路。",
+              url: "https://gyukatsu-kyotokatsugyu.com/",
+              mapQuery: "京都勝牛 先斗町本店",
+              image: "https://storage.googleapis.com/production-os-assets/assets/5e876f1b-01c0-4c76-b15f-8d04f4685f8c"
+            }
           ],
           tips: [
             "務必留意 Tekuteku 最晚歸還時間（切勿超時被收延遲費），17:20 左右就能在白川通或鹿谷通攔計程車回四条烏丸（約 15–20 分鐘）。"
@@ -912,6 +1071,9 @@ window.KYOTO_TRIP = {
       stops: [
         {
           id: "d4-eizan",
+          photos: [
+            { src: "images/spots/d4-eizan-kirara.jpg", caption: "擁有超大玻璃觀景窗的楓葉紅「KIRARA 展望列車」穿梭洛北山林" },
+          ],
           time: "09:15",
           duration: "車程約 28 分鐘（出町柳 → 貴船口）",
           highlight: true,
@@ -936,7 +1098,11 @@ window.KYOTO_TRIP = {
             "想拍火車穿過森林隧道的「第一視角」：站到第一節車廂最前方駕駛座後方玻璃往外錄影，超級療癒！"
           ],
           food: [
-            "<strong>出町ふたば（出町雙葉 豆大福）</strong>：就在出町柳站過橋 5 分鐘！京都超傳奇排隊和菓子名店，招牌「名代豆餅」鹹甜赤豌豆配紅豆餡極度好吃，早上出發前或下午回程順路買來吃（注意週二與每月第四個週三公休，週日有開但易排隊）。"
+            {
+              name: "出町ふたば（出町雙葉・名代豆餅）",
+              desc: "出町柳站過橋 5 分鐘的京都傳奇排隊和菓子名店！鹹甜赤豌豆配紅豆餡軟糯不膩（週二與每月第四週三公休）。",
+              mapQuery: "出町ふたば 京都"
+            }
           ],
           tips: [
             "京都巴士 33 號假日人多時會滿載，下電車後動作快一點跟著人潮下樓排隊，比較容易有座位給小朋友。"
@@ -944,6 +1110,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d4-kifune",
+          photos: [
+            { src: "images/spots/d4-kifune-lanterns.jpg", caption: "貴船神社本宮最具代表性的朱紅春日燈籠石階參道" },
+            { src: "images/spots/d4-kifune-mizuura.jpg", caption: "必玩「水占齋庭」神水池，空白籤紙放上水面文字立刻浮現" },
+          ],
           time: "10:15",
           duration: "約 2–2.5 小時（含參拜、水占卜、散步奧宮與午餐）",
           highlight: true,
@@ -972,9 +1142,27 @@ window.KYOTO_TRIP = {
             "<strong>服裝配色</strong>：米白、燕麥色或深藍外套在朱紅燈籠＋深綠杉木之間最上鏡。"
           ],
           food: [
-            "<strong>貴船 鳥居茶屋</strong>：就在本宮鳥居正下方！招牌「鮎茶漬け（烤香魚茶泡飯）」與熱湯烏龍麵非常暖胃，價格也比高級懷石料理親民許多。",
-            "<strong>貴船俱樂部（Kifune Club）</strong>：貴船溪畔超有質感的咖啡茶屋，有抹茶蕨餅、紅豆湯圓（善哉）與熱飲，逛冷了進來取暖休息超棒。",
-            "<strong>ひろ文 / 兵衛（溪畔京料理）</strong>：若想吃正式的京料理或冬天暖呼呼的湯豆腐鍋／牡丹鍋，沿溪有許多老舖旅館餐廳（建議留意公休日與是否需預約）。"
+            {
+              name: "貴船 鳥居茶屋",
+              desc: "就在本宮鳥居正下方！招牌「鮎茶漬け（烤香魚茶泡飯）」與熱湯烏龍麵非常暖胃，價格親民。",
+              url: "https://www.toriijaya.com/",
+              mapQuery: "貴船 鳥居茶屋",
+              image: "https://www.toriijaya.com/wp/wp-content/uploads/5c38df770773daee4faf2df31d5c81f2.jpg"
+            },
+            {
+              name: "貴船俱樂部（右源太監製茶屋）",
+              desc: "貴船溪畔質感咖啡茶屋，提供抹茶蕨餅、紅豆湯圓（善哉）與熱飲，逛冷了取暖首選。",
+              url: "https://www.ugenta.co.jp/",
+              mapQuery: "貴船倶楽部 京都",
+              image: "https://www.ugenta.co.jp/userdata/bnr_re.jpg"
+            },
+            {
+              name: "貴船 ひろ文（溪畔京料理）",
+              desc: "貴船知名老舖料理旅館，冬季在溫暖室內座敷享用熱呼呼的湯豆腐鍋或牡丹鍋（建議提前預約）。",
+              url: "https://hirobun.co.jp/",
+              mapQuery: "貴船 ひろ文",
+              image: "https://hirobun.co.jp/wp/wp-content/uploads/2022/07/ogp.jpg"
+            }
           ],
           tips: [
             "山谷裡陽光被高大杉樹遮擋，體感溫度真的非常冷，手套、毛帽與暖暖包今天一定要派上用場！",
@@ -983,6 +1171,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d4-afternoon",
+          photos: [
+            { src: "images/spots/d4-shimogamo.jpg", caption: "世界遺產「下鴨神社」朱紅樓門與千年原始森林「糺之森」" },
+            { src: "images/spots/d4-kamogawa-delta.jpg", caption: "出町柳「鴨川三角洲」，小朋友最愛的溪中烏龜跳石" },
+          ],
           time: "14:00",
           duration: "自由彈性安排（下午～晚上）",
           highlight: false,
@@ -1007,8 +1199,17 @@ window.KYOTO_TRIP = {
             "下鴨神社朱紅樓門配糺之森參天大樹，人潮比清水寺少很多，隨便拍都很有京都古韻。"
           ],
           food: [
-            "<strong>加茂みたらし茶屋（下鴨神社旁）</strong>：日本甜醬油烤糰子（みたらし団子）的發源老店！一串五顆微焦香甜，熱騰騰配焙茶絕配。",
-            "<strong>京都最後一晚慶功晚餐</strong>：推薦吃頓豐盛的<strong>京都壽喜燒（三嶋亭／壽喜燒木村）</strong>、<strong>和牛燒肉</strong>或<strong>居酒屋京料理</strong>，慶祝四天精彩的京都之旅！"
+            {
+              name: "加茂みたらし茶屋（御手洗糰子發源店）",
+              desc: "就在下鴨神社旁！日本甜醬油烤糰子發源老舖，一串五顆微焦香甜，熱騰騰配焙茶絕配。",
+              mapQuery: "加茂みたらし茶屋 京都"
+            },
+            {
+              name: "三嶋亭（百年京都壽喜燒・最後一晚慶功）",
+              desc: "創業明治 6 年的京都頂級黑毛和牛壽喜燒老店（寺町三条本店，距河原町很近），6 大 1 小務必提前預約！",
+              url: "https://www.mishima-tei.co.jp/",
+              mapQuery: "三嶋亭 本店 京都"
+            }
           ],
           tips: [
             "今晚回飯店就把 6 件托運行李大致打包秤重完成（注意華航托運行李限重與手提規定），明天早上就能從容退房吃早餐、優雅搭包車去機場！"
@@ -1051,6 +1252,9 @@ window.KYOTO_TRIP = {
       stops: [
         {
           id: "d5-morning",
+          photos: [
+            { src: "images/spots/d5-kyoto-morning.jpg", caption: "回台灣前最後一個悠閒清晨，品嚐京都抹茶與和菓子晨光" },
+          ],
           time: "08:30",
           duration: "早餐＋整理退房",
           highlight: false,
@@ -1073,11 +1277,32 @@ window.KYOTO_TRIP = {
             "退房前在 HOTEL AMANEK 木格柵大門前拍一張「6 大 1 小滿載戰利品大合照」！"
           ],
           food: [
-            "<strong>進進堂 / 志津屋（SIZUYA）</strong>：京都人氣老牌麵包店，買志津屋招牌「カルネ（火腿洋蔥起司圓麵包）」帶上包車當點心超讚！",
-            "<strong>京都必買伴手禮（建議 D4 買齊或機場補貨）</strong>：",
-            "<strong>MALEBRANCHE 茶之菓</strong>：濃抹茶白巧克力夾心餅乾，京都伴手禮王者。",
-            "<strong>阿闍梨餅</strong>：滿月老舖 Q 彈紅豆餅，賞期較短但吃過必回購。",
-            "<strong>生八橋（おたべ／夕子）＆ Press Butter Sand 宇治抹茶京都限定</strong>：送親友經典體面。"
+            {
+              name: "進進堂（Shinshindo）",
+              desc: "京都百年烘焙麵包老舖與早午餐咖啡廳，最後一天清晨買麵包或吃熱早餐超愜意。",
+              url: "https://www.shinshindo.jp/",
+              mapQuery: "進々堂 京都",
+              image: "https://www.shinshindo.jp/common/img/op/cut3_2_img.jpg"
+            },
+            {
+              name: "志津屋（SIZUYA）",
+              desc: "京都人最愛的在地麵包店，必買招牌「カルネ（火腿洋蔥起司圓麵包）」帶上包車當點心！",
+              url: "https://www.sizuya.co.jp/",
+              mapQuery: "志津屋 京都"
+            },
+            {
+              name: "MALEBRANCHE 北山茶之菓（必買伴手禮）",
+              desc: "濃抹茶餅乾夾白巧克力，京都最具代表性的頂級伴手禮（建議 D4 河原町百貨先買或機場補貨）。",
+              url: "https://www.kyoto-quality.com/",
+              mapQuery: "マールブランシュ 京都",
+              image: "https://www.kyoto-quality.com/img/common/ogp/kyotoquality_ogpimg.jpg"
+            },
+            {
+              name: "満月 阿闍梨餅（必買伴手禮）",
+              desc: "外皮 Q 彈、內餡飽滿的紅豆和菓子，賞期較短但吃過必回購（高島屋／大丸／伊勢丹皆有專櫃）。",
+              url: "http://www.ajyarimochi.com/",
+              mapQuery: "阿闍梨餅本舗 満月 京都"
+            }
           ],
           tips: [
             "確認 6 件托運行李與 1 台輕便推車都清點無誤再上車，並準時於約定時間在大廳集合（送機免費等待 30 分鐘）。"
@@ -1085,6 +1310,9 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d5-charter-kix",
+          photos: [
+            { src: "images/spots/d5-skygate-bridge.jpg", caption: "包車輕鬆駛過跨海「關西國際機場聯絡橋」直抵第一航廈" },
+          ],
           time: "10:15",
           duration: "車程約 1 小時 30 分",
           highlight: false,
@@ -1114,6 +1342,10 @@ window.KYOTO_TRIP = {
         },
         {
           id: "d5-kix-depart",
+          photos: [
+            { src: "images/spots/d5-kix-dutyfree.jpg", caption: "翻新後的關西機場 T1 大型出境免稅區，最後掃貨伴手禮" },
+            { src: "images/spots/d5-kix-terminal.jpg", caption: "關西國際機場第一航廈與停機坪，搭乘華航 CI 153 平安返台" },
+          ],
           time: "11:45",
           duration: "報到、安檢、免稅購物與午餐",
           highlight: true,

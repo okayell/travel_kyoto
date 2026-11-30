@@ -153,7 +153,7 @@
       footerMount.innerHTML =
         '<div class="container">' +
         "  <p><strong>" + escapeHtml(TRIP.meta.title) + "</strong> · " + escapeHtml(TRIP.meta.version) + "</p>" +
-        "  <p>行程與預約資料集中於 <code>js/data.js</code>，隨時可依最新飯店、餐廳與票券微調更新。</p>" +
+        "  <p>行程與預約資料集中於 <code>js/data.js</code> · 景點實景照片來源：Wikimedia Commons（CC 授權）</p>" +
         "</div>";
     }
   }
@@ -687,6 +687,116 @@
       );
     }
 
+    function renderFoodPane(items) {
+      if (!items || !items.length) return "";
+      const cards = items.filter(function (x) {
+        return typeof x === "object" && x !== null;
+      });
+      const notes = items.filter(function (x) {
+        return typeof x === "string";
+      });
+      const fullCls = cards.length >= 2 ? " detail-pane--full" : "";
+
+      const notesHtml = notes.length
+        ? '<ul class="detail-list" style="' + (cards.length ? "margin-bottom:10px" : "") + '">' +
+          notes
+            .map(function (li) {
+              return "<li>" + li + "</li>";
+            })
+            .join("") +
+          "</ul>"
+        : "";
+
+      const cardsHtml = cards.length
+        ? '<div class="food-cards-grid">' +
+          cards
+            .map(function (item) {
+              const thumbHtml = item.image
+                ? '<div class="food-thumb-wrap"><img src="' +
+                  escapeHtml(item.image) +
+                  '" alt="' +
+                  escapeHtml(item.name) +
+                  '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()" /></div>'
+                : "";
+              const webLink = item.url
+                ? '<a href="' +
+                  escapeHtml(item.url) +
+                  '" target="_blank" rel="noopener noreferrer" class="food-link-pill food-link-pill--web">🌐 官網 ↗</a>'
+                : "";
+              const mapLink = item.mapQuery
+                ? '<a href="' +
+                  mapsUrl(item.mapQuery) +
+                  '" target="_blank" rel="noopener noreferrer" class="food-link-pill">📍 地圖・實景照</a>'
+                : "";
+              return (
+                '<div class="food-item-card">' +
+                thumbHtml +
+                '  <div class="food-item-body">' +
+                '    <div class="food-item-name">' + escapeHtml(item.name) + "</div>" +
+                '    <div class="food-item-desc">' + escapeHtml(item.desc) + "</div>" +
+                '    <div class="food-item-links">' + webLink + mapLink + "</div>" +
+                "  </div>" +
+                "</div>"
+              );
+            })
+            .join("") +
+          "</div>"
+        : "";
+
+      return (
+        '<div class="detail-pane detail-pane--food' + fullCls + '">' +
+        '  <div class="detail-pane-title">🍜 周邊美食與休息推薦</div>' +
+        notesHtml +
+        cardsHtml +
+        "</div>"
+      );
+    }
+
+    const dayLightboxPhotos = [];
+
+    function renderSpotGallery(photos, spotTitle) {
+      if (!photos || !photos.length) return "";
+      const galleryCls =
+        photos.length === 1
+          ? "spot-gallery spot-gallery--single"
+          : "spot-gallery spot-gallery--pair";
+      return (
+        '<div class="' + galleryCls + '">' +
+        photos
+          .map(function (p) {
+            const photoIdx = dayLightboxPhotos.length;
+            dayLightboxPhotos.push({
+              src: p.src,
+              caption: p.caption || spotTitle,
+              spotTitle: spotTitle
+            });
+            return (
+              '<figure class="spot-photo-card" role="button" tabindex="0" data-lightbox-idx="' +
+              photoIdx +
+              '" aria-label="放大檢視：' +
+              escapeHtml(p.caption || spotTitle) +
+              '">' +
+              '  <div class="spot-photo-wrap">' +
+              '    <img src="' +
+              escapeHtml(p.src) +
+              '" alt="' +
+              escapeHtml(p.caption || spotTitle) +
+              '" loading="lazy" decoding="async" />' +
+              '    <span class="spot-photo-zoom" aria-hidden="true">🔍 放大</span>' +
+              "  </div>" +
+              (p.caption
+                ? '  <figcaption class="spot-photo-caption">' +
+                  escapeHtml(p.caption) +
+                  "</figcaption>"
+                : "") +
+              "</figure>"
+            );
+          })
+          .join("") +
+        "</div>"
+      );
+    }
+
     const stopsHtml =
       '<section class="section-block" aria-labelledby="sec-timeline">' +
       '  <div class="section-head">' +
@@ -735,12 +845,21 @@
               .join("") +
             "  </div>" +
             '  <div class="spot-body">' +
-            '    <p class="spot-intro">' + escapeHtml(s.intro) + "</p>" +
+            renderSpotGallery(s.photos, s.title) +
+            '    <p class="spot-intro">' + s.intro + "</p>" +
             '    <div class="spot-grid">' +
             renderListPane("要參觀什麼（必看亮點）", "🏯", s.whatToSee, "") +
             renderListPane("要了解什麼（背景與動線）", "📖", s.whatToKnow, "") +
-            renderListPane("拍照資訊與推薦機位", "📷", s.photoTips, "detail-pane--photo") +
-            renderListPane("周邊美食與休息推薦", "🍜", s.food, "detail-pane--food") +
+            renderListPane(
+              "拍照資訊與推薦機位",
+              "📷",
+              s.photoTips,
+              "detail-pane--photo" +
+                ((s.food || []).filter(function (x) { return typeof x === "object" && x !== null; }).length >= 2
+                  ? " detail-pane--full"
+                  : "")
+            ) +
+            renderFoodPane(s.food) +
             renderListPane("注意事項＆親子貼士", "💡", s.tips, "detail-pane--tips detail-pane--full") +
             "    </div>" +
             "  </div>" +
@@ -791,6 +910,100 @@
         btnFull.classList.remove("active");
       });
     }
+
+    if (dayLightboxPhotos.length) {
+      initPhotoLightbox(dayLightboxPhotos);
+    }
+  }
+
+  function initPhotoLightbox(photos) {
+    let modal = document.getElementById("photo-lightbox");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "photo-lightbox";
+      modal.className = "photo-lightbox";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "景點照片放大檢視");
+      modal.innerHTML =
+        '<div class="lightbox-backdrop" data-lb-close></div>' +
+        '<div class="lightbox-dialog">' +
+        '  <button type="button" class="lightbox-close" data-lb-close aria-label="關閉">✕</button>' +
+        '  <button type="button" class="lightbox-nav lightbox-nav--prev" data-lb-dir="-1" aria-label="上一張">‹</button>' +
+        '  <button type="button" class="lightbox-nav lightbox-nav--next" data-lb-dir="1" aria-label="下一張">›</button>' +
+        '  <div class="lightbox-stage">' +
+        '    <img class="lightbox-img" id="lb-img" src="" alt="" />' +
+        "  </div>" +
+        '  <div class="lightbox-meta">' +
+        '    <div class="lightbox-spot" id="lb-spot"></div>' +
+        '    <div class="lightbox-caption" id="lb-caption"></div>' +
+        '    <div class="lightbox-counter" id="lb-counter"></div>' +
+        "  </div>" +
+        "</div>";
+      document.body.appendChild(modal);
+    }
+
+    let currentIdx = 0;
+    const imgEl = document.getElementById("lb-img");
+    const spotEl = document.getElementById("lb-spot");
+    const capEl = document.getElementById("lb-caption");
+    const cntEl = document.getElementById("lb-counter");
+
+    function showAt(idx) {
+      currentIdx = (idx + photos.length) % photos.length;
+      const item = photos[currentIdx];
+      imgEl.src = item.src;
+      imgEl.alt = item.caption;
+      spotEl.textContent = item.spotTitle;
+      capEl.textContent = item.caption;
+      cntEl.textContent = currentIdx + 1 + " / " + photos.length;
+    }
+
+    function openAt(idx) {
+      showAt(idx);
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLb() {
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.addEventListener("click", function (e) {
+      const card = e.target.closest("[data-lightbox-idx]");
+      if (card) {
+        const idx = parseInt(card.getAttribute("data-lightbox-idx"), 10);
+        if (!isNaN(idx)) openAt(idx);
+        return;
+      }
+      if (e.target.closest("[data-lb-close]")) {
+        closeLb();
+        return;
+      }
+      const navBtn = e.target.closest("[data-lb-dir]");
+      if (navBtn && modal.classList.contains("open")) {
+        const dir = parseInt(navBtn.getAttribute("data-lb-dir"), 10);
+        showAt(currentIdx + dir);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (
+        (e.key === "Enter" || e.key === " ") &&
+        document.activeElement &&
+        document.activeElement.hasAttribute("data-lightbox-idx")
+      ) {
+        e.preventDefault();
+        const idx = parseInt(document.activeElement.getAttribute("data-lightbox-idx"), 10);
+        if (!isNaN(idx)) openAt(idx);
+        return;
+      }
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "Escape") closeLb();
+      else if (e.key === "ArrowLeft") showAt(currentIdx - 1);
+      else if (e.key === "ArrowRight") showAt(currentIdx + 1);
+    });
   }
 
   /* ------------------------------------------------------------------------

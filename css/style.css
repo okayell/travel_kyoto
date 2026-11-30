@@ -1050,6 +1050,226 @@ p:last-child {
   display: none;
 }
 
+/* Spot Editorial Photo Gallery */
+.spot-gallery {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.spot-gallery--single {
+  grid-template-columns: 1fr;
+}
+
+.spot-gallery--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.spot-photo-card {
+  margin: 0;
+  background: var(--surface-callout);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: zoom-in;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.spot-photo-card:hover,
+.spot-photo-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--border-strong);
+  outline: none;
+}
+
+.spot-photo-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bg-washi-deep);
+}
+
+.spot-gallery--single .spot-photo-wrap {
+  aspect-ratio: 21 / 9;
+  max-height: 360px;
+}
+
+.spot-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.45s ease;
+}
+
+.spot-photo-card:hover .spot-photo-wrap img {
+  transform: scale(1.035);
+}
+
+.spot-photo-zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(31, 28, 24, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fffdf9;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.spot-photo-card:hover .spot-photo-zoom,
+.spot-photo-card:focus-visible .spot-photo-zoom {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.spot-photo-caption {
+  padding: 9px 13px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  border-top: 1px solid rgba(228, 220, 205, 0.65);
+  background: var(--surface-callout);
+}
+
+/* Photo Lightbox Modal */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.photo-lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 17, 14, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.lightbox-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.lightbox-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 253, 249, 0.16);
+}
+
+.lightbox-meta {
+  text-align: center;
+  color: #fffdf9;
+  max-width: 720px;
+}
+
+.lightbox-spot {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(255, 253, 249, 0.96);
+  margin-bottom: 3px;
+}
+
+.lightbox-caption {
+  font-size: 13.5px;
+  color: rgba(255, 253, 249, 0.82);
+}
+
+.lightbox-counter {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(255, 253, 249, 0.58);
+  margin-top: 4px;
+}
+
+.lightbox-close,
+.lightbox-nav {
+  position: fixed;
+  border: 1px solid rgba(255, 253, 249, 0.22);
+  background: rgba(31, 28, 24, 0.72);
+  color: #fffdf9;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.lightbox-close:hover,
+.lightbox-nav:hover {
+  background: var(--accent-momiji);
+  border-color: var(--accent-momiji);
+}
+
+.lightbox-close {
+  top: 18px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  font-size: 17px;
+}
+
+.lightbox-nav {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 54px;
+  border-radius: 10px;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.lightbox-nav--prev {
+  left: 18px;
+}
+
+.lightbox-nav--next {
+  right: 18px;
+}
+
 .spot-intro {
   font-size: 15px;
   color: var(--ink-primary);
@@ -1118,6 +1338,98 @@ p:last-child {
 
 .detail-list strong {
   color: var(--ink-primary);
+}
+
+/* Structured Food / Restaurant Recommendation Cards */
+.food-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 11px;
+  margin-top: 6px;
+}
+
+.food-item-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 12px;
+  background: var(--surface-paper);
+  border: 1px solid rgba(184, 59, 42, 0.16);
+  border-radius: 10px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.food-item-card:hover {
+  border-color: rgba(184, 59, 42, 0.42);
+  box-shadow: var(--shadow-soft);
+}
+
+.food-thumb-wrap {
+  width: 88px;
+  height: 70px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--bg-washi-deep);
+  border: 1px solid var(--border-hairline);
+}
+
+.food-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.food-item-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.food-item-name {
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--ink-primary);
+  line-height: 1.35;
+  margin-bottom: 3px;
+}
+
+.food-item-desc {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  margin-bottom: 7px;
+}
+
+.food-item-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.food-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-washi);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  transition: all 0.15s ease;
+}
+
+.food-link-pill:hover {
+  background: var(--accent-momiji);
+  border-color: var(--accent-momiji);
+  color: #fffdf9;
+}
+
+.food-link-pill--web {
+  background: var(--accent-momiji-soft);
+  border-color: rgba(184, 59, 42, 0.28);
+  color: var(--accent-momiji-dark);
 }
 
 /* Transport Connector between Spots */
@@ -1429,6 +1741,29 @@ p:last-child {
     padding-right: 16px;
   }
 
+  .spot-gallery--pair {
+    grid-template-columns: 1fr;
+  }
+
+  .spot-gallery--single .spot-photo-wrap {
+    aspect-ratio: 16 / 10;
+    max-height: 260px;
+  }
+
+  .lightbox-nav {
+    width: 36px;
+    height: 44px;
+    font-size: 22px;
+  }
+
+  .lightbox-nav--prev {
+    left: 8px;
+  }
+
+  .lightbox-nav--next {
+    right: 8px;
+  }
+
   .transit-connector {
     margin: -10px 8px;
     font-size: 13px;
@@ -1451,8 +1786,14 @@ p:last-child {
   .section-actions,
   .spot-header-actions,
   .day-pager,
-  .copy-inline {
+  .copy-inline,
+  .spot-photo-zoom,
+  .photo-lightbox {
     display: none !important;
+  }
+
+  .spot-photo-card {
+    break-inside: avoid;
   }
 
   body {
