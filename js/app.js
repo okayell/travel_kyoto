@@ -10,6 +10,7 @@
   if (!TRIP) return;
 
   const CHECKLIST_STORAGE_KEY = "kyoto_2026_checklist_v1";
+  const CUSTOM_ITEMS_KEY = "kyoto_2026_custom_checklist_v1";
 
   /* ------------------------------------------------------------------------
      共用工具函式
@@ -96,7 +97,8 @@
       { href: "day3.html", id: "day3", num: "D3", label: "和服・清水", mobileIcon: "D3", mobileLabel: "和服" },
       { href: "day4.html", id: "day4", num: "D4", label: "貴船/三千院", mobileIcon: "D4", mobileLabel: "洛北" },
       { href: "day5.html", id: "day5", num: "D5", label: "返台", mobileIcon: "D5", mobileLabel: "返台" },
-      { href: "bookings.html", id: "bookings", label: "預約憑證", mobileIcon: "🎫", mobileLabel: "憑證" }
+      { href: "bookings.html", id: "bookings", label: "預約憑證", mobileIcon: "🎫", mobileLabel: "憑證" },
+      { href: "checklist.html", id: "checklist", label: "行前清單", mobileIcon: "✅", mobileLabel: "清單" }
     ];
 
     const headerMount = document.getElementById("site-header");
@@ -599,52 +601,148 @@
           "</section>"
         : "";
 
-    const checklistHtml =
-      '<section class="section-block" aria-labelledby="sec-checklist">' +
-      '  <div class="section-head">' +
+    const checklistCtaHtml =
+      '<section class="section-block" aria-labelledby="sec-checklist-cta">' +
+      '  <div class="checklist-cta-banner">' +
       "    <div>" +
-      '      <div class="section-kicker">INTERACTIVE CHECKLIST</div>' +
-      '      <h2 class="section-title" id="sec-checklist">行前待辦與打包清單（自動記憶勾選）</h2>' +
+      '      <div class="section-kicker">CHECKING LIST</div>' +
+      '      <h2 class="section-title" id="sec-checklist-cta" style="font-size:20px;margin-bottom:4px">行前待辦與打包清單（Checking List）</h2>' +
+      '      <p style="font-size:14px;color:var(--ink-secondary);margin:0">已獨立成專屬頁面，包含票券確認、To Buy List 藥品、12 月和服保暖穿搭，支援自動記憶勾選與新增自訂項目。<strong id="index-checklist-stat" style="color:var(--accent-moss);margin-left:6px"></strong></p>' +
       "    </div>" +
-      '    <div class="section-actions">' +
-      '      <span class="check-progress" id="checklist-progress"></span>' +
-      '      <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-checklist">重設勾選</button>' +
-      "    </div>" +
-      "  </div>" +
-      '  <div class="checklist-grid" id="checklist-grid">' +
-      TRIP.checklists
-        .map(function (grp) {
-          return (
-            '<div class="checklist-box">' +
-            "  <h3>" + grp.icon + " " + escapeHtml(grp.group) + "</h3>" +
-            grp.items
-              .map(function (item) {
-                return (
-                  '<label class="check-item" data-check-wrap="' + escapeHtml(item.id) + '">' +
-                  '  <input type="checkbox" data-check-id="' + escapeHtml(item.id) + '" />' +
-                  "  <span>" + escapeHtml(item.text) + "</span>" +
-                  "</label>"
-                );
-              })
-              .join("") +
-            "</div>"
-          );
-        })
-        .join("") +
+      '    <a href="checklist.html" class="btn btn-primary" id="btn-go-checklist">✅ 開啟 Checking List →</a>' +
       "  </div>" +
       "</section>";
 
-    mount.innerHTML = heroHtml + daysHtml + bookingsHtml + seasonHtml + sengokuHtml + checklistHtml;
-    initChecklist();
+    mount.innerHTML = heroHtml + daysHtml + bookingsHtml + seasonHtml + sengokuHtml + checklistCtaHtml;
+    updateIndexChecklistStat();
   }
 
-  function initChecklist() {
-    let saved = {};
+  function loadCheckState() {
     try {
-      saved = JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY) || "{}");
+      return JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY) || "{}");
     } catch (e) {
-      saved = {};
+      return {};
     }
+  }
+
+  function loadCustomItems() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(CUSTOM_ITEMS_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCustomItems(arr) {
+    try {
+      localStorage.setItem(CUSTOM_ITEMS_KEY, JSON.stringify(arr));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  function updateIndexChecklistStat() {
+    const el = document.getElementById("index-checklist-stat");
+    if (!el) return;
+    const saved = loadCheckState();
+    const custom = loadCustomItems();
+    const allIds = [];
+    TRIP.checklists.forEach(function (g) {
+      g.items.forEach(function (it) {
+        allIds.push(it.id);
+      });
+    });
+    custom.forEach(function (it) {
+      allIds.push(it.id);
+    });
+    const done = allIds.filter(function (id) {
+      return Boolean(saved[id]);
+    }).length;
+    el.textContent = "目前進度：" + done + " / " + allIds.length;
+  }
+
+  /* ------------------------------------------------------------------------
+     頁面 4：行前待辦與打包清單獨立頁 (checklist.html)
+     ------------------------------------------------------------------------ */
+  function renderChecklistPage() {
+    const mount = document.getElementById("page-content");
+    if (!mount) return;
+
+    function buildPage() {
+      const customItems = loadCustomItems();
+      const customListHtml = customItems.length
+        ? customItems
+            .map(function (item) {
+              return (
+                '<label class="check-item" data-check-wrap="' + escapeHtml(item.id) + '">' +
+                '  <input type="checkbox" data-check-id="' + escapeHtml(item.id) + '" />' +
+                "  <span>" + escapeHtml(item.text) + "</span>" +
+                '  <button type="button" class="check-del-btn" data-del-custom="' + escapeHtml(item.id) + '" title="刪除此自訂項目">✕</button>' +
+                "</label>"
+              );
+            })
+            .join("")
+        : '<p style="font-size:13.5px;color:var(--ink-muted);margin:6px 0 0">尚未新增自訂項目，可在下方隨時補充個人物品或臨時採買清單。</p>';
+
+      mount.innerHTML =
+        '<section class="section-block">' +
+        '  <div class="section-head">' +
+        "    <div>" +
+        '      <div class="section-kicker">PRE-TRIP & PACKING CHECKING LIST</div>' +
+        '      <h1 class="section-title" style="font-size:28px">行前待辦與打包清單（Checking List）</h1>' +
+        "    </div>" +
+        '    <div class="section-actions">' +
+        '      <button type="button" class="btn btn-sm" id="btn-print-checklist">🖨️ 列印清單</button>' +
+        '      <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-checklist">重設勾選</button>' +
+        "    </div>" +
+        "  </div>" +
+        '  <div class="checklist-summary-bar">' +
+        '    <div class="checklist-summary-top">' +
+        '      <span style="font-weight:700;color:var(--ink-primary)">出發準備完成度（勾選狀態自動儲存在此裝置瀏覽器）</span>' +
+        '      <span class="check-progress" id="checklist-progress">已完成 0 / 0</span>' +
+        "    </div>" +
+        '    <div class="progress-track"><div class="progress-fill" id="checklist-progress-bar"></div></div>' +
+        "  </div>" +
+        '  <div class="checklist-grid" id="checklist-grid">' +
+        TRIP.checklists
+          .map(function (grp) {
+            return (
+              '<div class="checklist-box">' +
+              "  <h3>" + grp.icon + " " + escapeHtml(grp.group) + "</h3>" +
+              grp.items
+                .map(function (item) {
+                  return (
+                    '<label class="check-item" data-check-wrap="' + escapeHtml(item.id) + '">' +
+                    '  <input type="checkbox" data-check-id="' + escapeHtml(item.id) + '" />' +
+                    "  <span>" + escapeHtml(item.text) + "</span>" +
+                    "</label>"
+                  );
+                })
+                .join("") +
+              "</div>"
+            );
+          })
+          .join("") +
+        '    <div class="checklist-box" style="grid-column: 1 / -1">' +
+        "      <h3>📝 我的自訂補充項目（僅儲存在本機瀏覽器）</h3>" +
+        '      <div id="custom-items-list">' + customListHtml + "</div>" +
+        '      <form class="custom-add-form" id="custom-add-form">' +
+        '        <input type="text" class="custom-add-input" id="custom-item-input" placeholder="輸入想補充的待辦、藥品或行李項目（例：備用充電線、護唇膏）..." maxlength="120" />' +
+        '        <button type="submit" class="btn btn-primary btn-sm">＋ 新增</button>' +
+        "      </form>" +
+        "    </div>" +
+        "  </div>" +
+        "</section>";
+
+      initChecklist(buildPage);
+    }
+
+    buildPage();
+  }
+
+  function initChecklist(rerenderFn) {
+    let saved = loadCheckState();
 
     const checkboxes = document.querySelectorAll("input[data-check-id]");
     function updateProgress() {
@@ -658,8 +756,12 @@
           if (wrap) wrap.classList.remove("checked");
         }
       });
+      const total = checkboxes.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
       const el = document.getElementById("checklist-progress");
-      if (el) el.textContent = "已完成 " + done + " / " + checkboxes.length;
+      if (el) el.textContent = "已完成 " + done + " / " + total + "（" + pct + "%）";
+      const bar = document.getElementById("checklist-progress-bar");
+      if (bar) bar.style.width = pct + "%";
     }
 
     checkboxes.forEach(function (cb) {
@@ -692,6 +794,48 @@
         showToast("已清除勾選紀錄");
       });
     }
+
+    const printBtn = document.getElementById("btn-print-checklist");
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        window.print();
+      });
+    }
+
+    const addForm = document.getElementById("custom-add-form");
+    const addInput = document.getElementById("custom-item-input");
+    if (addForm && addInput) {
+      addForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const text = addInput.value.trim();
+        if (!text) return;
+        const arr = loadCustomItems();
+        arr.push({ id: "custom-" + Date.now(), text: text });
+        saveCustomItems(arr);
+        showToast("已新增自訂項目");
+        if (rerenderFn) rerenderFn();
+      });
+    }
+
+    document.querySelectorAll("[data-del-custom]").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute("data-del-custom");
+        const arr = loadCustomItems().filter(function (x) {
+          return x.id !== id;
+        });
+        saveCustomItems(arr);
+        delete saved[id];
+        try {
+          localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(saved));
+        } catch (err) {
+          // ignore
+        }
+        showToast("已刪除自訂項目");
+        if (rerenderFn) rerenderFn();
+      });
+    });
 
     updateProgress();
   }
@@ -1203,6 +1347,8 @@
       renderIndexPage();
     } else if (pageType === "bookings") {
       renderBookingsPage();
+    } else if (pageType === "checklist") {
+      renderChecklistPage();
     } else if (pageType.indexOf("day") === 0) {
       const num = parseInt(pageType.replace("day", ""), 10);
       if (!isNaN(num)) renderDayPage(num);

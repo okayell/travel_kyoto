@@ -15,7 +15,7 @@ window.KYOTO_TRIP = {
     hotelName: "京都河原町五條 HOTEL AMANEK",
     hotelUrl: "https://amanekhotels.jp/kyoto/",
     hotelMapQuery: "HOTEL AMANEK Kyoto Kawaramachi Gojo",
-    version: "v1.6（補齊血天井完整對照表、清水→八坂一鍵導航、獨立採買清單與池泉回遊式庭園）"
+    version: "v1.7（行前清單 Checking List 獨立成頁）"
   },
 
   /* ------------------------------------------------------------------------
@@ -249,8 +249,18 @@ window.KYOTO_TRIP = {
         { id: "buy-lens", text: "Contact Lens（隱形眼鏡）" },
         { id: "buy-kids-med", text: "阿霏藥水（Cypromin、退燒藥）" },
         { id: "buy-warmers", text: "暖暖包（貼式＋鞋底暖暖包，Day 2 遊船、Day 3 和服、Day 4 山上超好用）" },
-        { id: "buy-tape", text: "肌貼（長途走路保護長輩與大人膝蓋、小腿）" },
-        { id: "heattech-neck", text: "穿和服必備：大圓領／大 V 領發熱衣（前後領口要低）＋九分內搭褲" }
+        { id: "buy-tape", text: "肌貼（長途走路保護長輩與大人膝蓋、小腿）" }
+      ]
+    },
+    {
+      group: "12 月京都保暖與和服穿搭",
+      icon: "🧣",
+      items: [
+        { id: "heattech-neck", text: "穿和服必備：大圓領／大 V 領發熱衣（前後領口要低，避免露出後頸衣領！）" },
+        { id: "leggings", text: "和服內搭：保暖七分／九分內搭褲（勿穿連腳褲襪，方便穿分趾足袋襪）" },
+        { id: "windproof", text: "防風外套、毛帽、圍巾、兒童防風手套（12 月初早晚僅 4–6°C，山上更冷）" },
+        { id: "thick-socks", text: "厚襪子（Day 1 永觀堂、Day 2 天龍寺、Day 4 三千院脫鞋踩木地板極冰！）" },
+        { id: "shoes", text: "好走耐走的運動鞋（Day 2 嵐山與 Day 4 山區石階多）" }
       ]
     },
     {
