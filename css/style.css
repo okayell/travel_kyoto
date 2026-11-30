@@ -942,6 +942,14 @@ p:last-child {
   flex-wrap: wrap;
 }
 
+.voucher-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
 /* Timeline & Spot Deep-Dive Cards (Day Pages) */
 .timeline {
   position: relative;
@@ -1469,6 +1477,18 @@ p:last-child {
   border-radius: var(--radius-md);
   padding: 18px 20px;
   box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+}
+
+.checklist-items-list {
+  flex: 1;
+}
+
+.checklist-empty-hint {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin: 4px 0 8px;
 }
 
 .checklist-box h3 {
@@ -1476,7 +1496,190 @@ p:last-child {
   margin-bottom: 12px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+}
+
+.checklist-box-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.group-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.group-del-btn:hover {
+  background: var(--accent-momiji-soft);
+  color: var(--accent-momiji);
+}
+
+.checklist-new-group-panel {
+  display: none;
+  background: var(--surface-paper);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-soft);
+}
+
+.checklist-new-group-panel.open {
+  display: block;
+}
+
+.new-group-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.icon-select {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-washi);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* Discreet Personal Notes (zero clutter when empty) */
+.note-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.note-trigger-btn:hover {
+  border-color: var(--accent-gold);
+  color: #825818;
+  background: var(--accent-gold-soft);
+}
+
+.note-trigger-btn.has-note {
+  border-style: solid;
+  border-color: rgba(168, 118, 40, 0.35);
+  background: var(--accent-gold-soft);
+  color: #825818;
+}
+
+.user-note-slot:empty {
+  display: none;
+}
+
+.user-note-card {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: #fdf9ee;
+  border: 1px solid rgba(168, 118, 40, 0.3);
+  border-left: 3.5px solid var(--accent-gold);
+}
+
+.user-note-slot--day .user-note-card {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.user-note-slot--voucher .user-note-card {
+  margin: 0 18px 14px;
+}
+
+.user-note-slot--spot .user-note-card {
+  margin: 14px 24px 0;
+}
+
+.user-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.user-note-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #825818;
+  letter-spacing: 0.03em;
+}
+
+.user-note-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.user-note-text {
+  font-size: 14px;
+  color: var(--ink-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.65;
+}
+
+.user-note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-note-textarea {
+  width: 100%;
+  min-height: 74px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-paper);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-primary);
+  resize: vertical;
+}
+
+.user-note-textarea:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+}
+
+.user-note-editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.user-note-hint {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 720px) {
+  .user-note-slot--spot .user-note-card {
+    margin: 12px 16px 0;
+  }
 }
 
 .check-item {
@@ -1926,7 +2129,13 @@ p:last-child {
   .day-pager,
   .copy-inline,
   .spot-photo-zoom,
-  .photo-lightbox {
+  .photo-lightbox,
+  .note-trigger-btn,
+  .group-del-btn,
+  .check-del-btn,
+  .custom-add-form,
+  .checklist-new-group-panel,
+  .user-note-actions {
     display: none !important;
   }
 

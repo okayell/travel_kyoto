@@ -15,7 +15,7 @@ window.KYOTO_TRIP = {
     hotelName: "京都河原町五條 HOTEL AMANEK",
     hotelUrl: "https://amanekhotels.jp/kyoto/",
     hotelMapQuery: "HOTEL AMANEK Kyoto Kawaramachi Gojo",
-    version: "v1.7（行前清單 Checking List 獨立成頁）"
+    version: "v1.8（清單可新增／刪除分類與項目＋零干擾個人筆記）"
   },
 
   /* ------------------------------------------------------------------------

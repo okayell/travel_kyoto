@@ -10,7 +10,9 @@
   if (!TRIP) return;
 
   const CHECKLIST_STORAGE_KEY = "kyoto_2026_checklist_v1";
+  const CHECKLIST_GROUPS_KEY = "kyoto_2026_checklist_groups_v2";
   const CUSTOM_ITEMS_KEY = "kyoto_2026_custom_checklist_v1";
+  const NOTES_STORAGE_KEY = "kyoto_2026_notes_v1";
 
   /* ------------------------------------------------------------------------
      共用工具函式
@@ -84,6 +86,130 @@
       escapeHtml(label || text) +
       '" title="點此複製">複製</button>'
     );
+  }
+
+  /* ------------------------------------------------------------------------
+     個人 Notes 工具（無內容時保持頁面零雜訊；有內容時顯示和紙便條）
+     ------------------------------------------------------------------------ */
+  function loadNotes() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || "{}");
+      return obj && typeof obj === "object" ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveNotes(obj) {
+    try {
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(obj));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  function noteTriggerHtml(noteKey, placeholder) {
+    const notes = loadNotes();
+    const has = Boolean((notes[noteKey] || "").trim());
+    return (
+      '<button type="button" class="note-trigger-btn' +
+      (has ? " has-note" : "") +
+      '" data-note-open="' +
+      escapeHtml(noteKey) +
+      '" data-note-ph="' +
+      escapeHtml(placeholder || "寫下你的筆記、訂位時間或現場備忘...") +
+      '">' +
+      (has ? "📝 編輯筆記" : "＋ 筆記") +
+      "</button>"
+    );
+  }
+
+  function renderNoteDisplayHtml(noteKey, text) {
+    return (
+      '<div class="user-note-card">' +
+      '  <div class="user-note-head">' +
+      '    <span class="user-note-label">📝 我的筆記</span>' +
+      '    <div class="user-note-actions">' +
+      '      <button type="button" class="copy-inline" data-note-open="' + escapeHtml(noteKey) + '">編輯</button>' +
+      '      <button type="button" class="copy-inline" data-note-clear="' + escapeHtml(noteKey) + '">刪除</button>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="user-note-text">' + escapeHtml(text) + "</div>" +
+      "</div>"
+    );
+  }
+
+  function noteSlotHtml(noteKey, variantClass) {
+    const notes = loadNotes();
+    const text = (notes[noteKey] || "").trim();
+    return (
+      '<div class="user-note-slot ' +
+      (variantClass || "") +
+      '" data-note-slot="' +
+      escapeHtml(noteKey) +
+      '">' +
+      (text ? renderNoteDisplayHtml(noteKey, text) : "") +
+      "</div>"
+    );
+  }
+
+  function syncNoteSlot(noteKey) {
+    const notes = loadNotes();
+    const text = (notes[noteKey] || "").trim();
+    document.querySelectorAll('[data-note-slot="' + noteKey + '"]').forEach(function (slot) {
+      slot.innerHTML = text ? renderNoteDisplayHtml(noteKey, text) : "";
+    });
+    document.querySelectorAll('[data-note-open="' + noteKey + '"].note-trigger-btn').forEach(function (btn) {
+      if (text) {
+        btn.classList.add("has-note");
+        btn.textContent = "📝 編輯筆記";
+      } else {
+        btn.classList.remove("has-note");
+        btn.textContent = "＋ 筆記";
+      }
+    });
+  }
+
+  function openNoteEditor(noteKey, placeholder) {
+    const slot = document.querySelector('[data-note-slot="' + noteKey + '"]');
+    if (!slot) return;
+    let ph = placeholder;
+    if (!ph) {
+      const trig = document.querySelector('[data-note-open="' + noteKey + '"].note-trigger-btn');
+      if (trig) ph = trig.getAttribute("data-note-ph") || "";
+    }
+    const notes = loadNotes();
+    const existing = notes[noteKey] || "";
+    slot.innerHTML =
+      '<div class="user-note-card">' +
+      '  <div class="user-note-head">' +
+      '    <span class="user-note-label">📝 編輯我的筆記</span>' +
+      "  </div>" +
+      '  <div class="user-note-editor">' +
+      '    <textarea class="user-note-textarea" data-note-ta="' +
+      escapeHtml(noteKey) +
+      '" placeholder="' +
+      escapeHtml(ph || "寫下你的筆記、訂位時間或現場備忘...") +
+      '">' +
+      escapeHtml(existing) +
+      "</textarea>" +
+      '    <div class="user-note-editor-bar">' +
+      '      <span class="user-note-hint">儲存在此裝置瀏覽器，清空後即隱藏</span>' +
+      '      <div class="user-note-actions">' +
+      (existing.trim()
+        ? '<button type="button" class="btn btn-sm btn-ghost" data-note-clear="' + escapeHtml(noteKey) + '">刪除</button>'
+        : "") +
+      '        <button type="button" class="btn btn-sm btn-ghost" data-note-cancel="' + escapeHtml(noteKey) + '">取消</button>' +
+      '        <button type="button" class="btn btn-sm btn-primary" data-note-save="' + escapeHtml(noteKey) + '">儲存筆記</button>' +
+      "      </div>" +
+      "    </div>" +
+      "  </div>" +
+      "</div>";
+    const ta = slot.querySelector("textarea");
+    if (ta) {
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -209,9 +335,13 @@
       legHtml(f.outbound) +
       legHtml(f.inbound) +
       "  </div>" +
+      noteSlotHtml("booking-flights", "user-note-slot--voucher") +
       '  <div class="voucher-foot">' +
       "    <span>出發前 48 小時可先線上報到選位</span>" +
-      '    <a href="day1.html#d1-kix">Day 1 抵達攻略 →</a>' +
+      '    <div class="voucher-foot-right">' +
+      noteTriggerHtml("booking-flights", "記錄訂位代號、選位號碼或託運行李備註...") +
+      '      <a href="day1.html#d1-kix">Day 1 抵達攻略 →</a>' +
+      "    </div>" +
       "  </div>" +
       "</article>"
     );
@@ -262,9 +392,13 @@
       "      </div>" +
       "    </div>" +
       "  </div>" +
+      noteSlotHtml("booking-charter", "user-note-slot--voucher") +
       '  <div class="voucher-foot">' +
       "    <span>💰 提醒：<strong>到日本現場才付日幣現金 ¥238,000</strong>（請提前換好日幣帶身上）</span>" +
-      '    <a href="day1.html#d1-kix">Day 1 接機與勝尾寺動線 →</a>' +
+      '    <div class="voucher-foot-right">' +
+      noteTriggerHtml("booking-charter", "記錄司機聯絡方式、車牌號碼或每日上車時間...") +
+      '      <a href="day1.html#d1-kix">Day 1 接機與勝尾寺動線 →</a>' +
+      "    </div>" +
       "  </div>" +
       "</article>"
     );
@@ -304,9 +438,13 @@
       '      <div class="kv-row"><span class="kv-label">必享設施</span><span class="kv-value" style="font-size:13px">' + escapeHtml(h.highlights) + "</span></div>" +
       "    </div>" +
       "  </div>" +
+      noteSlotHtml("booking-hotel", "user-note-slot--voucher") +
       '  <div class="voucher-foot">' +
       '    <a href="' + escapeHtml(h.officialUrl) + '" target="_blank" rel="noopener noreferrer">🌐 飯店官網 ↗</a>' +
-      '    <a href="' + mapsUrl(h.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟 Google Maps</a>' +
+      '    <div class="voucher-foot-right">' +
+      noteTriggerHtml("booking-hotel", "記錄房號、大浴場密碼、早餐時段或寄放行李備註...") +
+      '      <a href="' + mapsUrl(h.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟 Google Maps</a>' +
+      "    </div>" +
       "  </div>" +
       "</article>"
     );
@@ -337,9 +475,13 @@
       '      <div class="kv-row"><span class="kv-label">登船提醒</span><span class="kv-value" style="font-size:13px">' + escapeHtml(b.note) + "</span></div>" +
       "    </div>" +
       "  </div>" +
+      noteSlotHtml("booking-hozugawa", "user-note-slot--voucher") +
       '  <div class="voucher-foot">' +
       '    <a href="' + mapsUrl(b.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟乘船場 Google Maps</a>' +
-      '    <a href="day2.html#d2-hozugawa">Day 2 遊船攻略 →</a>' +
+      '    <div class="voucher-foot-right">' +
+      noteTriggerHtml("booking-hozugawa", "記錄報到櫃檯、包車約定下船接駁地點或備註...") +
+      '      <a href="day2.html#d2-hozugawa">Day 2 遊船攻略 →</a>' +
+      "    </div>" +
       "  </div>" +
       "</article>"
     );
@@ -370,8 +512,12 @@
       '      <div class="kv-row"><span class="kv-label">附加服務</span><span class="kv-value"><span class="tag tag--moss">' + escapeHtml(t.extras) + "</span></span></div>" +
       "    </div>" +
       "  </div>" +
+      noteSlotHtml("booking-transfer", "user-note-slot--voucher") +
       '  <div class="voucher-foot">' +
       "    <span>04:30 林口準時發車，抵達桃園二航廈時間充裕</span>" +
+      '    <div class="voucher-foot-right">' +
+      noteTriggerHtml("booking-transfer", "記錄司機電話、車號或集合點備註...") +
+      "    </div>" +
       "  </div>" +
       "</article>"
     );
@@ -418,9 +564,13 @@
       "      </div>" +
       "    </div>" +
       "  </div>" +
+      noteSlotHtml("booking-kimono", "user-note-slot--voucher") +
       '  <div class="voucher-foot">' +
       '    <a href="' + mapsUrl(k.mapQuery) + '" target="_blank" rel="noopener noreferrer">📍 開啟 Google Maps（四条烏丸店）</a>' +
-      '    <a href="day3.html#d3-kimono">Day 3 清水寺↔八坂神社和服攻略 →</a>' +
+      '    <div class="voucher-foot-right">' +
+      noteTriggerHtml("booking-kimono", "記錄誰要化妝、方案價錢或歸還時間備忘...") +
+      '      <a href="day3.html#d3-kimono">Day 3 清水寺↔八坂神社和服攻略 →</a>' +
+      "    </div>" +
       "  </div>" +
       "</article>"
     );
@@ -477,9 +627,11 @@
       '      <h2 class="section-title" id="sec-days">每日行程</h2>' +
       "    </div>" +
       '    <div class="section-actions">' +
+      noteTriggerHtml("trip-overall", "寫下整趟旅程的共用備忘、日幣分帳或臨時想法...") +
       '      <a href="day1.html" class="btn btn-primary btn-sm">從 Day 1 開始看 →</a>' +
       "    </div>" +
       "  </div>" +
+      noteSlotHtml("trip-overall", "user-note-slot--day") +
       '  <div class="days-grid">' +
       TRIP.days
         .map(function (d) {
@@ -607,7 +759,7 @@
       "    <div>" +
       '      <div class="section-kicker">CHECKING LIST</div>' +
       '      <h2 class="section-title" id="sec-checklist-cta" style="font-size:20px;margin-bottom:4px">行前待辦與打包清單（Checking List）</h2>' +
-      '      <p style="font-size:14px;color:var(--ink-secondary);margin:0">已獨立成專屬頁面，包含票券確認、To Buy List 藥品、12 月和服保暖穿搭，支援自動記憶勾選與新增自訂項目。<strong id="index-checklist-stat" style="color:var(--accent-moss);margin-left:6px"></strong></p>' +
+      '      <p style="font-size:14px;color:var(--ink-secondary);margin:0">已獨立成專屬頁面，包含票券確認、To Buy List 藥品、12 月和服保暖穿搭，支援自由新增／刪除清單分類與項目、自動記憶勾選。<strong id="index-checklist-stat" style="color:var(--accent-moss);margin-left:6px"></strong></p>' +
       "    </div>" +
       '    <a href="checklist.html" class="btn btn-primary" id="btn-go-checklist">✅ 開啟 Checking List →</a>' +
       "  </div>" +
@@ -625,18 +777,50 @@
     }
   }
 
-  function loadCustomItems() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(CUSTOM_ITEMS_KEY) || "[]");
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) {
-      return [];
-    }
+  function defaultChecklistGroups() {
+    return (TRIP.checklists || []).map(function (g, idx) {
+      return {
+        id: "grp-" + idx,
+        icon: g.icon || "📝",
+        group: g.group,
+        items: (g.items || []).map(function (it) {
+          return { id: it.id, text: it.text };
+        })
+      };
+    });
   }
 
-  function saveCustomItems(arr) {
+  function loadChecklistGroups() {
     try {
-      localStorage.setItem(CUSTOM_ITEMS_KEY, JSON.stringify(arr));
+      const raw = localStorage.getItem(CHECKLIST_GROUPS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {
+      // fallback to defaults
+    }
+    const groups = defaultChecklistGroups();
+    // 若先前在舊版有加過自訂項目，自動整併為一個清單避免遺失
+    try {
+      const legacy = JSON.parse(localStorage.getItem(CUSTOM_ITEMS_KEY) || "[]");
+      if (Array.isArray(legacy) && legacy.length) {
+        groups.push({
+          id: "grp-custom-migrated",
+          icon: "📝",
+          group: "我的自訂補充項目",
+          items: legacy
+        });
+      }
+    } catch (e) {
+      // ignore
+    }
+    return groups;
+  }
+
+  function saveChecklistGroups(groups) {
+    try {
+      localStorage.setItem(CHECKLIST_GROUPS_KEY, JSON.stringify(groups));
     } catch (e) {
       // ignore storage errors
     }
@@ -646,15 +830,12 @@
     const el = document.getElementById("index-checklist-stat");
     if (!el) return;
     const saved = loadCheckState();
-    const custom = loadCustomItems();
+    const groups = loadChecklistGroups();
     const allIds = [];
-    TRIP.checklists.forEach(function (g) {
-      g.items.forEach(function (it) {
+    groups.forEach(function (g) {
+      (g.items || []).forEach(function (it) {
         allIds.push(it.id);
       });
-    });
-    custom.forEach(function (it) {
-      allIds.push(it.id);
     });
     const done = allIds.filter(function (id) {
       return Boolean(saved[id]);
@@ -670,20 +851,48 @@
     if (!mount) return;
 
     function buildPage() {
-      const customItems = loadCustomItems();
-      const customListHtml = customItems.length
-        ? customItems
-            .map(function (item) {
+      const groups = loadChecklistGroups();
+      const boxesHtml = groups.length
+        ? groups
+            .map(function (grp) {
+              const itemsHtml =
+                grp.items && grp.items.length
+                  ? grp.items
+                      .map(function (item) {
+                        return (
+                          '<label class="check-item" data-check-wrap="' + escapeHtml(item.id) + '">' +
+                          '  <input type="checkbox" data-check-id="' + escapeHtml(item.id) + '" />' +
+                          "  <span>" + escapeHtml(item.text) + "</span>" +
+                          '  <button type="button" class="check-del-btn" data-del-item-gid="' +
+                          escapeHtml(grp.id) +
+                          '" data-del-item-id="' +
+                          escapeHtml(item.id) +
+                          '" title="刪除此項目">✕</button>' +
+                          "</label>"
+                        );
+                      })
+                      .join("")
+                  : '<p class="checklist-empty-hint">此清單尚無項目，可在下方隨時新增。</p>';
+
               return (
-                '<label class="check-item" data-check-wrap="' + escapeHtml(item.id) + '">' +
-                '  <input type="checkbox" data-check-id="' + escapeHtml(item.id) + '" />' +
-                "  <span>" + escapeHtml(item.text) + "</span>" +
-                '  <button type="button" class="check-del-btn" data-del-custom="' + escapeHtml(item.id) + '" title="刪除此自訂項目">✕</button>' +
-                "</label>"
+                '<div class="checklist-box" data-group-id="' + escapeHtml(grp.id) + '">' +
+                "  <h3>" +
+                '    <span class="checklist-box-head-title">' + escapeHtml(grp.icon || "📝") + " " + escapeHtml(grp.group) + "</span>" +
+                '    <button type="button" class="group-del-btn" data-del-group="' + escapeHtml(grp.id) + '" title="刪除整個清單分類">✕ 刪除</button>' +
+                "  </h3>" +
+                '  <div class="checklist-items-list">' + itemsHtml + "</div>" +
+                '  <form class="custom-add-form" data-add-item-form="' + escapeHtml(grp.id) + '">' +
+                '    <input type="text" class="custom-add-input" placeholder="＋ 在此分類新增項目..." maxlength="120" />' +
+                '    <button type="submit" class="btn btn-sm">新增</button>' +
+                "  </form>" +
+                "</div>"
               );
             })
             .join("")
-        : '<p style="font-size:13.5px;color:var(--ink-muted);margin:6px 0 0">尚未新增自訂項目，可在下方隨時補充個人物品或臨時採買清單。</p>';
+        : '<div class="checklist-box" style="grid-column:1/-1;text-align:center;padding:28px 20px">' +
+          '  <p style="color:var(--ink-secondary);margin-bottom:12px">目前沒有任何清單分類，可以點上方「＋ 新增清單」建立，或恢復預設清單。</p>' +
+          '  <div><button type="button" class="btn btn-primary btn-sm" id="btn-empty-restore">↺ 恢復預設清單</button></div>' +
+          "</div>";
 
       mount.innerHTML =
         '<section class="section-block">' +
@@ -693,45 +902,42 @@
         '      <h1 class="section-title" style="font-size:28px">行前待辦與打包清單（Checking List）</h1>' +
         "    </div>" +
         '    <div class="section-actions">' +
-        '      <button type="button" class="btn btn-sm" id="btn-print-checklist">🖨️ 列印清單</button>' +
+        '      <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-new-group">＋ 新增清單</button>' +
+        noteTriggerHtml("checklist-note", "寫下打包或採買總備忘（例：28吋行李箱分配、誰帶轉接頭）...") +
+        '      <button type="button" class="btn btn-sm" id="btn-print-checklist">🖨️ 列印</button>' +
         '      <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-checklist">重設勾選</button>' +
+        '      <button type="button" class="btn btn-sm btn-ghost" id="btn-restore-checklist" title="恢復為預設的 4 份京都行程清單">恢復預設</button>' +
         "    </div>" +
         "  </div>" +
+        '  <div class="checklist-new-group-panel" id="new-group-panel">' +
+        '    <form id="new-group-form" class="new-group-row">' +
+        '      <select id="new-group-icon" class="icon-select" aria-label="清單圖示">' +
+        '        <option value="📝">📝</option>' +
+        '        <option value="🛍️">🛍️</option>' +
+        '        <option value="💊">💊</option>' +
+        '        <option value="🧣">🧣</option>' +
+        '        <option value="🎒">🎒</option>' +
+        '        <option value="🎁">🎁</option>' +
+        '        <option value="👶">👶</option>' +
+        '        <option value="🍽️">🍽️</option>' +
+        '        <option value="🎫">🎫</option>' +
+        '        <option value="📷">📷</option>' +
+        "      </select>" +
+        '      <input type="text" id="new-group-title" class="custom-add-input" placeholder="輸入新清單分類名稱（例：伴手禮必買、3 歲小孩隨身包）..." maxlength="60" />' +
+        '      <button type="submit" class="btn btn-primary btn-sm">建立清單</button>' +
+        '      <button type="button" class="btn btn-sm btn-ghost" id="btn-cancel-new-group">取消</button>' +
+        "    </form>" +
+        "  </div>" +
+        noteSlotHtml("checklist-note", "user-note-slot--day") +
         '  <div class="checklist-summary-bar">' +
         '    <div class="checklist-summary-top">' +
-        '      <span style="font-weight:700;color:var(--ink-primary)">出發準備完成度（勾選狀態自動儲存在此裝置瀏覽器）</span>' +
+        '      <span style="font-weight:700;color:var(--ink-primary)">出發準備完成度（所有清單與勾選皆儲存在此裝置瀏覽器）</span>' +
         '      <span class="check-progress" id="checklist-progress">已完成 0 / 0</span>' +
         "    </div>" +
         '    <div class="progress-track"><div class="progress-fill" id="checklist-progress-bar"></div></div>' +
         "  </div>" +
         '  <div class="checklist-grid" id="checklist-grid">' +
-        TRIP.checklists
-          .map(function (grp) {
-            return (
-              '<div class="checklist-box">' +
-              "  <h3>" + grp.icon + " " + escapeHtml(grp.group) + "</h3>" +
-              grp.items
-                .map(function (item) {
-                  return (
-                    '<label class="check-item" data-check-wrap="' + escapeHtml(item.id) + '">' +
-                    '  <input type="checkbox" data-check-id="' + escapeHtml(item.id) + '" />' +
-                    "  <span>" + escapeHtml(item.text) + "</span>" +
-                    "</label>"
-                  );
-                })
-                .join("") +
-              "</div>"
-            );
-          })
-          .join("") +
-        '    <div class="checklist-box" style="grid-column: 1 / -1">' +
-        "      <h3>📝 我的自訂補充項目（僅儲存在本機瀏覽器）</h3>" +
-        '      <div id="custom-items-list">' + customListHtml + "</div>" +
-        '      <form class="custom-add-form" id="custom-add-form">' +
-        '        <input type="text" class="custom-add-input" id="custom-item-input" placeholder="輸入想補充的待辦、藥品或行李項目（例：備用充電線、護唇膏）..." maxlength="120" />' +
-        '        <button type="submit" class="btn btn-primary btn-sm">＋ 新增</button>' +
-        "      </form>" +
-        "    </div>" +
+        boxesHtml +
         "  </div>" +
         "</section>";
 
@@ -791,9 +997,26 @@
           cb.checked = false;
         });
         updateProgress();
-        showToast("已清除勾選紀錄");
+        showToast("已清除所有勾選紀錄");
       });
     }
+
+    function doRestoreDefaults() {
+      if (!window.confirm("確定要恢復為預設的 4 份行程清單嗎？（自訂清單與修改會被重設）")) return;
+      try {
+        localStorage.removeItem(CHECKLIST_GROUPS_KEY);
+        localStorage.removeItem(CUSTOM_ITEMS_KEY);
+      } catch (e) {
+        // ignore
+      }
+      showToast("已恢復預設清單");
+      if (rerenderFn) rerenderFn();
+    }
+
+    const restoreBtn = document.getElementById("btn-restore-checklist");
+    if (restoreBtn) restoreBtn.addEventListener("click", doRestoreDefaults);
+    const emptyRestoreBtn = document.getElementById("btn-empty-restore");
+    if (emptyRestoreBtn) emptyRestoreBtn.addEventListener("click", doRestoreDefaults);
 
     const printBtn = document.getElementById("btn-print-checklist");
     if (printBtn) {
@@ -802,37 +1025,119 @@
       });
     }
 
-    const addForm = document.getElementById("custom-add-form");
-    const addInput = document.getElementById("custom-item-input");
-    if (addForm && addInput) {
-      addForm.addEventListener("submit", function (e) {
+    // 新增清單分類面板
+    const toggleNewBtn = document.getElementById("btn-toggle-new-group");
+    const newGroupPanel = document.getElementById("new-group-panel");
+    const cancelNewBtn = document.getElementById("btn-cancel-new-group");
+    const newGroupForm = document.getElementById("new-group-form");
+    const newGroupTitle = document.getElementById("new-group-title");
+    const newGroupIcon = document.getElementById("new-group-icon");
+
+    if (toggleNewBtn && newGroupPanel) {
+      toggleNewBtn.addEventListener("click", function () {
+        newGroupPanel.classList.toggle("open");
+        if (newGroupPanel.classList.contains("open") && newGroupTitle) {
+          newGroupTitle.focus();
+        }
+      });
+    }
+    if (cancelNewBtn && newGroupPanel) {
+      cancelNewBtn.addEventListener("click", function () {
+        newGroupPanel.classList.remove("open");
+      });
+    }
+    if (newGroupForm && newGroupTitle) {
+      newGroupForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        const text = addInput.value.trim();
-        if (!text) return;
-        const arr = loadCustomItems();
-        arr.push({ id: "custom-" + Date.now(), text: text });
-        saveCustomItems(arr);
-        showToast("已新增自訂項目");
+        const title = newGroupTitle.value.trim();
+        if (!title) {
+          newGroupTitle.focus();
+          return;
+        }
+        const groups = loadChecklistGroups();
+        groups.push({
+          id: "grp-" + Date.now(),
+          icon: newGroupIcon ? newGroupIcon.value : "📝",
+          group: title,
+          items: []
+        });
+        saveChecklistGroups(groups);
+        showToast("已新增清單：" + title);
         if (rerenderFn) rerenderFn();
       });
     }
 
-    document.querySelectorAll("[data-del-custom]").forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const id = btn.getAttribute("data-del-custom");
-        const arr = loadCustomItems().filter(function (x) {
-          return x.id !== id;
+    // 刪除整個清單分類
+    document.querySelectorAll("[data-del-group]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const gid = btn.getAttribute("data-del-group");
+        const groups = loadChecklistGroups();
+        const target = groups.find(function (g) {
+          return g.id === gid;
         });
-        saveCustomItems(arr);
-        delete saved[id];
+        if (!target) return;
+        if (!window.confirm("確定要刪除「" + target.group + "」整份清單嗎？")) return;
+        const nextGroups = groups.filter(function (g) {
+          return g.id !== gid;
+        });
+        (target.items || []).forEach(function (it) {
+          delete saved[it.id];
+        });
+        saveChecklistGroups(nextGroups);
         try {
           localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(saved));
         } catch (err) {
           // ignore
         }
-        showToast("已刪除自訂項目");
+        showToast("已刪除清單：" + target.group);
+        if (rerenderFn) rerenderFn();
+      });
+    });
+
+    // 在指定分類新增項目
+    document.querySelectorAll("[data-add-item-form]").forEach(function (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const gid = form.getAttribute("data-add-item-form");
+        const input = form.querySelector("input");
+        const text = input ? input.value.trim() : "";
+        if (!text) return;
+        const groups = loadChecklistGroups();
+        const target = groups.find(function (g) {
+          return g.id === gid;
+        });
+        if (!target) return;
+        target.items = target.items || [];
+        target.items.push({ id: "item-" + Date.now() + "-" + Math.floor(Math.random() * 1000), text: text });
+        saveChecklistGroups(groups);
+        showToast("已新增項目");
+        if (rerenderFn) rerenderFn();
+      });
+    });
+
+    // 刪除任意分類中的單一項目
+    document.querySelectorAll("[data-del-item-id]").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const gid = btn.getAttribute("data-del-item-gid");
+        const itemId = btn.getAttribute("data-del-item-id");
+        const groups = loadChecklistGroups();
+        const target = groups.find(function (g) {
+          return g.id === gid;
+        });
+        if (!target) return;
+        target.items = (target.items || []).filter(function (it) {
+          return it.id !== itemId;
+        });
+        saveChecklistGroups(groups);
+        delete saved[itemId];
+        try {
+          localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(saved));
+        } catch (err) {
+          // ignore
+        }
+        showToast("已刪除項目");
         if (rerenderFn) rerenderFn();
       });
     });
@@ -1059,10 +1364,12 @@
       '      <h2 class="section-title" id="sec-timeline">景點深度導覽、拍照、美食與注意事項</h2>' +
       "    </div>" +
       '    <div class="section-actions">' +
+      noteTriggerHtml("day-" + day.dayNum, "寫下 Day " + day.dayNum + " 的備忘、集合時間或臨時調整...") +
       '      <button type="button" class="btn btn-sm btn-ghost active" id="btn-mode-full">完整指南</button>' +
       '      <button type="button" class="btn btn-sm btn-ghost" id="btn-mode-compact">精簡時間軸</button>' +
       "    </div>" +
       "  </div>" +
+      noteSlotHtml("day-" + day.dayNum, "user-note-slot--day") +
       '  <div class="timeline" id="day-timeline">' +
       day.stops
         .map(function (s) {
@@ -1079,6 +1386,7 @@
             '      <div class="spot-jp-name">' + escapeHtml(s.jpName) + "</div>" +
             "    </div>" +
             '    <div class="spot-header-actions">' +
+            noteTriggerHtml("spot-" + s.id, "記錄此景點的訂位時間、停車位置或想買的東西...") +
             (s.officialUrl
               ? '<a href="' + escapeHtml(s.officialUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm">🌐 飯店官網 ↗</a>'
               : "") +
@@ -1098,6 +1406,7 @@
               })
               .join("") +
             "  </div>" +
+            noteSlotHtml("spot-" + s.id, "user-note-slot--spot") +
             '  <div class="spot-body">' +
             renderSpotGallery(s.photos, s.title) +
             '    <p class="spot-intro">' + s.intro + "</p>" +
@@ -1330,13 +1639,71 @@
   }
 
   /* ------------------------------------------------------------------------
-     全域委派事件（複製按鈕）與啟動路由
+     全域委派事件（複製按鈕、個人筆記編輯）與啟動路由
      ------------------------------------------------------------------------ */
   document.addEventListener("click", function (e) {
-    const btn = e.target.closest("[data-copy]");
-    if (!btn) return;
-    e.preventDefault();
-    copyText(btn.getAttribute("data-copy"), btn.getAttribute("data-copy-label"));
+    const copyEl = e.target.closest("[data-copy]");
+    if (copyEl) {
+      e.preventDefault();
+      copyText(copyEl.getAttribute("data-copy"), copyEl.getAttribute("data-copy-label"));
+      return;
+    }
+
+    const openBtn = e.target.closest("[data-note-open]");
+    if (openBtn) {
+      e.preventDefault();
+      openNoteEditor(openBtn.getAttribute("data-note-open"), openBtn.getAttribute("data-note-ph") || "");
+      return;
+    }
+
+    const saveBtn = e.target.closest("[data-note-save]");
+    if (saveBtn) {
+      e.preventDefault();
+      const key = saveBtn.getAttribute("data-note-save");
+      const ta = document.querySelector('[data-note-ta="' + key + '"]');
+      const val = ta ? ta.value.trim() : "";
+      const notes = loadNotes();
+      if (val) {
+        notes[key] = val;
+        showToast("已儲存筆記");
+      } else {
+        delete notes[key];
+        showToast("已清除空白筆記");
+      }
+      saveNotes(notes);
+      syncNoteSlot(key);
+      return;
+    }
+
+    const cancelBtn = e.target.closest("[data-note-cancel]");
+    if (cancelBtn) {
+      e.preventDefault();
+      syncNoteSlot(cancelBtn.getAttribute("data-note-cancel"));
+      return;
+    }
+
+    const clearBtn = e.target.closest("[data-note-clear]");
+    if (clearBtn) {
+      e.preventDefault();
+      const key = clearBtn.getAttribute("data-note-clear");
+      const notes = loadNotes();
+      delete notes[key];
+      saveNotes(notes);
+      syncNoteSlot(key);
+      showToast("已刪除筆記");
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      const ta = e.target && e.target.closest && e.target.closest("[data-note-ta]");
+      if (ta) {
+        e.preventDefault();
+        const key = ta.getAttribute("data-note-ta");
+        const saveBtn = document.querySelector('[data-note-save="' + key + '"]');
+        if (saveBtn) saveBtn.click();
+      }
+    }
   });
 
   document.addEventListener("DOMContentLoaded", function () {
