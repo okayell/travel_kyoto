@@ -1625,6 +1625,53 @@ p:last-child {
   color: var(--ink-secondary);
 }
 
+/* Sengoku Blood Ceiling Comparison Table */
+.sengoku-table-wrap {
+  margin-top: 18px;
+  background: var(--surface-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.sengoku-table-title {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sengoku-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  min-width: 660px;
+}
+
+.sengoku-table th,
+.sengoku-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  line-height: 1.6;
+}
+
+.sengoku-table th {
+  background: var(--surface-tint);
+  color: var(--ink-primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sengoku-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border-hairline);

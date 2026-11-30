@@ -15,7 +15,7 @@ window.KYOTO_TRIP = {
     hotelName: "京都河原町五條 HOTEL AMANEK",
     hotelUrl: "https://amanekhotels.jp/kyoto/",
     hotelMapQuery: "HOTEL AMANEK Kyoto Kawaramachi Gojo",
-    version: "v1.5（整合 Milanote 全部 7 個子看板＋Day 1 永觀堂夜楓）"
+    version: "v1.6（補齊血天井完整對照表、清水→八坂一鍵導航、獨立採買清單與池泉回遊式庭園）"
   },
 
   /* ------------------------------------------------------------------------
@@ -163,36 +163,65 @@ window.KYOTO_TRIP = {
     { name: "Weathernews 京都紅葉追蹤", url: "https://weathernews.jp/koyo/spot/26103/?fm=pref" }
   ],
 
-  sengokuNotes: [
+  bloodCeilingTable: [
     {
-      name: "養源院（血天井・距飯店車程約 5 分鐘）",
-      area: "東山區（三十三間堂旁）",
-      desc: "伏見城之戰血跡最清晰具代表性（本堂走廊可見盔甲輪廓、血手印與腳印，有專人導覽），並藏國寶俵屋宗達《白象圖》《唐獅子圖》。10:00–14:30｜¥600｜室內禁拍。",
+      temple: "養源院",
+      area: "東山區（三十三間堂旁・距飯店車程 5 分）",
+      feature: "血跡最清晰具代表性！本堂走廊天花板能清楚看見武士自盡時留下的盔甲輪廓、血手印與腳印，且有寺方人員導覽解說。",
+      highlight: "繪師俵屋宗達所繪的國寶級杉戶畫《白象圖》與《唐獅子圖》。",
+      info: "10:00–14:30｜大人 ¥600｜室內全面禁止拍照",
       mapQuery: "養源院 京都"
     },
     {
-      name: "方廣寺（大阪冬之陣・鐘銘事件）",
-      area: "東山區茶屋町 527-2（距飯店極近！）",
-      desc: "豐臣秀賴重建梵鐘刻「國家安康」「君臣豐樂」，被德川家康指控文字獄拆字詛咒，成為 1614 年大阪冬之陣導火線。鐘樓可免費參觀。",
-      mapQuery: "方広寺 京都"
+      temple: "源光庵",
+      area: "北區（鷹峯）",
+      feature: "血手印與腳印保存狀態極佳，位於本堂天花板，現場設有歷史說明牌，且大方開放遊客仰頭拍照記錄。",
+      highlight: "著名的圓形「頓悟之窗」與方形「迷惘之窗」，京都秋季賞楓名所。",
+      info: "09:00–17:00｜大人 ¥400（楓葉季 ¥500）",
+      mapQuery: "源光庵 京都"
     },
     {
-      name: "寶泉院（大原・血天井＋額緣庭園）",
-      area: "左京區大原（Day 4 若選方案 3 去三千院就順路！）",
-      desc: "書院外廊保存伏見城血天井，並有 700 年五葉松與著名「盤桓園」額緣庭園，可坐廊下品抹茶賞景。09:00–17:00｜¥1,000（含抹茶和菓子）。",
+      temple: "寶泉院",
+      area: "左京區（大原・Day 4 方案 3 三千院旁）",
+      feature: "位置較隱密，鋪設於書院外圍走廊天花板，血跡顏色較淺，仔細辨認仍可看出刀傷、腳印與臉部輪廓。",
+      highlight: "樹齡 700 年「五葉松」與著名「盤桓園」（額緣庭園），坐廊下品茶賞景極具禪意。",
+      info: "09:00–17:00｜大人 ¥1,000（含抹茶與和菓子）",
       mapQuery: "宝泉院 大原"
     },
     {
-      name: "本能寺遺跡石碑 ＆ 源光庵／正傳寺",
-      area: "市區油小路通／洛北鷹峯・西賀茂",
-      desc: "「此附近本能寺址」石碑位於油小路通與蛸藥師通交叉口（距飯店／錦市場不遠）；鷹峯「源光庵」以圓形頓悟之窗、方形迷惘之窗與開放拍照的血天井聞名；西賀茂「正傳寺」完整移築伏見城建築。",
+      temple: "正傳寺",
+      area: "北區（西賀茂）",
+      feature: "格局最為完整！大殿直接由伏見城舊建築移築而來，面對庭園的走廊上方保存著這段悲壯歷史的血天井。",
+      highlight: "借景比叡山的經典枯山水庭園「獅子の児渡し庭園」，環境清幽少喧囂。",
+      info: "09:00–17:00｜拜觀費約 ¥500",
+      mapQuery: "正伝寺 京都"
+    }
+  ],
+
+  sengokuNotes: [
+    {
+      name: "方廣寺（大阪冬之陣・鐘銘事件）",
+      area: "〒605-0931 東山區正面通大和大路東入茶屋町 527-2（距飯店極近！）",
+      desc: "豐臣秀賴重建梵鐘，銘文「國家安康」（被控拆開家康二字詛咒）、「君臣豐樂」（倒讀樂豐臣君）遭德川家康指控文字獄，1614 年正式爆發大阪冬之陣。",
+      mapQuery: "方広寺 京都"
+    },
+    {
+      name: "本能寺遺跡石碑",
+      area: "京都市油小路通與蛸藥師通交叉口（錦市場西側不遠）",
+      desc: "織田信長「本能寺之變」歷史現場舊址，於油小路通與蛸藥師通交叉口豎立「此附近本能寺址」石碑。",
       mapQuery: "本能寺跡石碑 京都"
     },
     {
       name: "伏見桃山城（血天井歷史源頭）",
       area: "伏見區（關原之戰前哨戰舞台）",
-      desc: "豐臣秀吉築城、1600 年伏見城之戰鳥居元忠與 300 餘名武士死守自盡，染血地板後移築至養源院、寶泉院、源光庵、正傳寺成為「血天井」。現存五層大天守為 1964 年仿建，現為運動公園。",
+      desc: "豐臣秀吉築城；1600 年鳥居元忠與 300 餘名武士死守自盡，染血地板移築至養源院、寶泉院、源光庵、正傳寺成為「血天井」。現存天守為 1964 年仿建，現為運動公園。",
       mapQuery: "伏見桃山城運動公園"
+    },
+    {
+      name: "池泉回遊式庭園（本趟一次收齊！）",
+      area: "圍繞池塘邊走邊賞景的日式代表庭園形式",
+      desc: "本趟已排入多座京都代表作：Day 1 永觀堂「放生池」、Day 2 天龍寺「曹源池庭園」（夢窗疎石借景嵐山）、Day 4 三千院「聚碧園／有清園」、金閣寺「鏡湖池」與備選圓光寺「十牛之庭」！",
+      mapQuery: "天龍寺 曹源池庭園"
     }
   ],
 
@@ -213,14 +242,15 @@ window.KYOTO_TRIP = {
       ]
     },
     {
-      group: "12 月保暖、和服與藥品小物",
-      icon: "🧣",
+      group: "To Buy List ＆ 個人藥品小物",
+      icon: "💊",
       items: [
-        { id: "heattech-neck", text: "穿和服必備：大圓領／大 V 領發熱衣（前後領口要低，避免露出後頸衣領！）＋九分內搭褲" },
-        { id: "warmers", text: "貼式暖暖包＋鞋底暖暖包＋肌貼（保護長輩與大人走路膝蓋／小腿超好用！）" },
-        { id: "meds", text: "個人藥品：Meclizine（暈車／暈船藥）、隱形眼鏡（Contact Lens）、小朋友藥水（Cypromin、退燒藥）" },
-        { id: "windproof", text: "防風外套、毛帽、圍巾、兒童防風手套（12 月初早晚僅 4–6°C，山上更冷）" },
-        { id: "shoes", text: "好走耐走的運動鞋（Day 2 嵐山與 Day 4 山區石階多）" }
+        { id: "buy-meclizine", text: "Meclizine（暈車／暈船藥，Day 2 保津川與山路包車備用）" },
+        { id: "buy-lens", text: "Contact Lens（隱形眼鏡）" },
+        { id: "buy-kids-med", text: "阿霏藥水（Cypromin、退燒藥）" },
+        { id: "buy-warmers", text: "暖暖包（貼式＋鞋底暖暖包，Day 2 遊船、Day 3 和服、Day 4 山上超好用）" },
+        { id: "buy-tape", text: "肌貼（長途走路保護長輩與大人膝蓋、小腿）" },
+        { id: "heattech-neck", text: "穿和服必備：大圓領／大 V 領發熱衣（前後領口要低）＋九分內搭褲" }
       ]
     },
     {
@@ -867,7 +897,7 @@ window.KYOTO_TRIP = {
           icon: "🧭",
           title: "穿和服最美動線二擇一（強烈推薦選下坡！）",
           bullets: [
-            "<strong>選項 A（推薦・全程下坡最省力）：清水寺 → 二三年坂 → 寧寧之道 → 八坂神社・祇園</strong><br/>包車直接送上清水寺附近下車，一路下坡逛完古街到八坂神社與祇園花見小路！穿和服草履又有兩老與三歲小孩，下坡輕鬆度大勝：<br/>・<em>精簡下坡（步行約 19 分鐘）</em>：清水坂 → 三年坂 → 二年坂 → 寧寧之道 → 八坂神社<br/>・<em>經典八坂塔下坡（步行約 34 分鐘）</em>：清水坂 → 八坂通（法觀寺八坂塔）→ 二年坂 → 寧寧之道 → 八坂神社",
+            "<strong>選項 A（推薦・全程下坡最省力）：清水寺 → 二三年坂 → 寧寧之道 → 八坂神社・祇園</strong><br/>包車直接送上清水寺附近下車，一路下坡逛完古街到八坂神社與祇園花見小路！穿和服草履又有兩老與三歲小孩，下坡輕鬆度大勝：<br/>・<em>精簡下坡（步行約 19 分鐘）</em>：清水坂 → 三年坂 → 二年坂 → 寧寧之道 → 八坂神社（<a href=\"https://www.google.com/maps/dir/?api=1&origin=%E6%B8%85%E6%B0%B4%E5%9D%82+%E4%BA%AC%E9%83%BD&destination=%E5%85%AB%E5%9D%82%E7%A5%9E%E7%A4%BE+%E4%BA%AC%E9%83%BD&waypoints=%E4%B8%89%E5%B9%B4%E5%9D%82+%E4%BA%AC%E9%83%BD%7C%E4%BA%8C%E5%B9%B4%E5%9D%82+%E4%BA%AC%E9%83%BD%7C%E3%81%AD%E3%81%AD%E3%81%AE%E9%81%93+%E4%BA%AC%E9%83%BD&travelmode=walking\" target=\"_blank\" rel=\"noopener noreferrer\">📍 開啟 19 分下坡步行導航 ↗</a>）<br/>・<em>經典八坂塔下坡（步行約 34 分鐘）</em>：清水坂 → 八坂通（法觀寺八坂塔）→ 二年坂 → 寧寧之道 → 八坂神社（<a href=\"https://www.google.com/maps/dir/?api=1&origin=%E6%B8%85%E6%B0%B4%E5%9D%82+%E4%BA%AC%E9%83%BD&destination=%E5%85%AB%E5%9D%82%E7%A5%9E%E7%A4%BE+%E4%BA%AC%E9%83%BD&waypoints=%E6%B3%95%E8%A6%B3%E5%AF%BA+%E5%85%AB%E5%9D%82%E3%81%AE%E5%A1%94%7C%E4%BA%8C%E5%B9%B4%E5%9D%82+%E4%BA%AC%E9%83%BD%7C%E3%81%AD%E3%81%AD%E3%81%AE%E9%81%93+%E4%BA%AC%E9%83%BD&travelmode=walking\" target=\"_blank\" rel=\"noopener noreferrer\">📍 開啟 34 分八坂塔步行導航 ↗</a>）",
             "<strong>選項 B（上坡路線）：八坂神社・祇園 → 寧寧之道／二三年坂 → 清水寺</strong><br/>先逛祇園花見小路與八坂神社再往上走至清水寺看黃昏夕陽，但穿和服與長輩爬坡會較吃力，視當天精神決定即可！"
           ]
         }
@@ -1433,11 +1463,11 @@ window.KYOTO_TRIP = {
           mapQuery: "新京極商店街 京都",
           intro: "今天是完整待在京都的最後一個下午與晚上，距離 HOTEL AMANEK 走路僅 10 分鐘！把藥妝、小朋友玩具、二手尋寶與京都伴手禮一次買齊，買完直接走回飯店打包最輕鬆！",
           whatToSee: [
-            "<strong>藥妝集中掃貨：新京極商店街</strong>（有屋頂遮雨遮風，藥妝店密集好比價，也能順逛寺町京極商店街）。",
-            "<strong>Disney Store 四条河原町店</strong>：三歲小朋友與迪士尼粉絲必逛，日本限定款超可愛！",
-            "<strong>KIDDY LAND 京都四条河原町店</strong>：吉伊卡哇（Chiikawa）、拉拉熊、角落生物、寶可夢、三麗鷗、史努比一次逛爆！",
-            "<strong>BOOKOFF PLUS 河原町 OPA 店</strong>：超大間二手挖寶天堂（動漫公仔、遊戲片、卡牌、精品包包，大人小孩都能逛超久！）。",
-            "<em>備註：Bandai Namco Cross Store Kyoto（京都 AEON Mall／偏南較遠）視時間與體力決定，主力鎖定河原町這幾間步行最順！</em>"
+            "<strong>藥妝集中掃貨：新京極商店街</strong>（有屋頂遮雨遮風，藥妝店密集好比價，也能順逛寺町京極商店街｜<a href=\"https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E4%BA%AC%E6%A5%B5%E5%95%86%E5%BA%97%E8%A1%97+%E4%BA%AC%E9%83%BD\" target=\"_blank\" rel=\"noopener noreferrer\">📍地圖</a>）。",
+            "<strong>Disney Store 四条河原町店</strong>：三歲小朋友與迪士尼粉絲必逛，日本限定款超可愛（<a href=\"https://www.google.com/maps/search/?api=1&query=Disney+Store+%E5%9B%9B%E6%9D%A1%E6%B2%B3%E5%8E%9F%E7%94%BA%E5%BA%97\" target=\"_blank\" rel=\"noopener noreferrer\">📍地圖</a>）。",
+            "<strong>KIDDY LAND 京都四条河原町店</strong>：吉伊卡哇（Chiikawa）、拉拉熊、角落生物、寶可夢、三麗鷗、史努比一次逛爆（<a href=\"https://www.google.com/maps/search/?api=1&query=KIDDY+LAND+%E4%BA%AC%E9%83%BD%E5%9B%9B%E6%9D%A1%E6%B2%B3%E5%8E%9F%E7%94%BA%E5%BA%97\" target=\"_blank\" rel=\"noopener noreferrer\">📍地圖</a>）。",
+            "<strong>BOOKOFF PLUS 河原町 OPA 店</strong>：超大間二手挖寶天堂（動漫公仔、遊戲片、卡牌、精品包包，大人小孩都能逛超久｜<a href=\"https://www.google.com/maps/search/?api=1&query=BOOKOFF+PLUS+%E6%B2%B3%E5%8E%9F%E7%94%BA\" target=\"_blank\" rel=\"noopener noreferrer\">📍地圖</a>）。",
+            "<strong>Bandai Namco Cross Store Kyoto（偏遠・備選）</strong>：位於京都車站南側 AEON Mall，距離河原町較遠，視時間與體力決定是否繞過去（<a href=\"https://www.google.com/maps/search/?api=1&query=Bandai+Namco+Cross+Store+Kyoto\" target=\"_blank\" rel=\"noopener noreferrer\">📍地圖</a>）。"
           ],
           whatToKnow: [
             "<strong>退稅與行李打包</strong>：消耗品（藥妝、零食）免稅密封袋離境前不可拆封；液體超過 100ml 必須裝進托運行李。今晚回飯店先把 6 件行李打包秤重好，明天 10:15 就能優雅上包車去機場！"

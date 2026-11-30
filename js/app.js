@@ -545,13 +545,40 @@
       "  </div>" +
       "</section>";
 
+    const bloodTableHtml =
+      TRIP.bloodCeilingTable && TRIP.bloodCeilingTable.length
+        ? '<div class="sengoku-table-wrap">' +
+          '  <h3 class="sengoku-table-title">🏯 京都四大「血天井」寺廟完整對照表（1600 年伏見城之戰遺構）</h3>' +
+          '  <div class="table-scroll">' +
+          '    <table class="sengoku-table">' +
+          "      <thead><tr><th>寺廟名稱</th><th>所在區域</th><th>血天井看點與特徵</th><th>寺內其他必看亮點</th><th>參觀資訊</th></tr></thead>" +
+          "      <tbody>" +
+          TRIP.bloodCeilingTable
+            .map(function (r) {
+              return (
+                "<tr>" +
+                '  <td><strong>' + escapeHtml(r.temple) + '</strong><br/><a href="' + mapsUrl(r.mapQuery) + '" target="_blank" rel="noopener noreferrer" style="font-size:12px">📍地圖</a></td>' +
+                "  <td>" + escapeHtml(r.area) + "</td>" +
+                "  <td>" + escapeHtml(r.feature) + "</td>" +
+                "  <td>" + escapeHtml(r.highlight) + "</td>" +
+                "  <td>" + escapeHtml(r.info) + "</td>" +
+                "</tr>"
+              );
+            })
+            .join("") +
+          "      </tbody>" +
+          "    </table>" +
+          "  </div>" +
+          "</div>"
+        : "";
+
     const sengokuHtml =
       TRIP.sengokuNotes && TRIP.sengokuNotes.length
         ? '<section class="section-block" aria-labelledby="sec-sengoku">' +
           '  <div class="section-head">' +
           "    <div>" +
-          '      <div class="section-kicker">HISTORY BONUS · SENGOKU KYOTO</div>' +
-          '      <h2 class="section-title" id="sec-sengoku">順遊彩蛋：京都戰國歷史＆血天井速覽</h2>' +
+          '      <div class="section-kicker">HISTORY BONUS · SENGOKU KYOTO & GARDENS</div>' +
+          '      <h2 class="section-title" id="sec-sengoku">順遊彩蛋：京都戰國時代景點、血天井與池泉回遊式庭園</h2>' +
           "    </div>" +
           "  </div>" +
           '  <div class="info-grid">' +
@@ -568,6 +595,7 @@
             })
             .join("") +
           "  </div>" +
+          bloodTableHtml +
           "</section>"
         : "";
 
